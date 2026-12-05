@@ -291,13 +291,13 @@ interface DestructiveAccountActionsProps {
 
 const CARD_CLASS =
   'rounded-[20px] bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-[0_1px_3px_rgba(0,0,0,0.05),0_10px_20px_-5px_rgba(0,0,0,0.04)] dark:shadow-none';
-const ROW_LABEL_CLASS = 'text-[15px] font-medium text-slate-900 dark:text-white';
+const ROW_LABEL_CLASS = 'text-[0.9375rem] font-medium text-slate-900 dark:text-white';
 
 // Eyebrow label above a group's card.
 function SettingsGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <section>
-      <h3 className="text-[11px] font-bold tracking-[0.12em] text-slate-400 uppercase mb-2.5 ml-1">{label}</h3>
+      <h3 className="text-[0.6875rem] font-bold tracking-[0.12em] text-slate-400 uppercase mb-2.5 ml-1">{label}</h3>
       {children}
     </section>
   );
@@ -396,7 +396,7 @@ const ProfileSection = memo(function ProfileSection({
               placeholder="Your name"
               aria-invalid={!nameForm.isValid}
               onChange={(event) => onNameChange(event.target.value)}
-              className="min-w-0 flex-1 h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3.5 text-[15px] text-slate-900 dark:text-white placeholder:text-slate-400 outline-none transition-shadow focus:border-focus-primary focus:ring-4 focus:ring-focus-primary/15"
+              className="min-w-0 flex-1 h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3.5 text-[0.9375rem] text-slate-900 dark:text-white placeholder:text-slate-400 outline-none transition-shadow focus:border-focus-primary focus:ring-4 focus:ring-focus-primary/15"
             />
             <button
               type="submit"
@@ -549,7 +549,7 @@ const LegalSection = memo(function LegalSection() {
           href={`${import.meta.env.BASE_URL}privacy.html`}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center justify-between gap-3.5 px-4 min-h-[56px] transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 active:bg-slate-100 dark:active:bg-slate-800"
+          className="flex items-center justify-between gap-3.5 px-4 min-h-[3.5rem] transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 active:bg-slate-100 dark:active:bg-slate-800"
         >
           <span className={`flex items-center gap-3.5 ${ROW_LABEL_CLASS}`}>
             <Shield className="w-5 h-5 text-slate-500 dark:text-slate-400" aria-hidden /> Privacy Policy
@@ -568,7 +568,7 @@ const DestructiveAccountActions = memo(function DestructiveAccountActions({
   onDeleteAccount,
 }: DestructiveAccountActionsProps) {
   const row =
-    'w-full flex items-center gap-3.5 px-3 min-h-[52px] rounded-2xl text-[15px] transition active:scale-[0.99]';
+    'w-full flex items-center gap-3.5 px-3 min-h-[3.25rem] rounded-2xl text-[0.9375rem] transition active:scale-[0.99]';
   return (
     <SettingsGroup label="Account">
       <div className={`${CARD_CLASS} p-1.5 space-y-0.5`}>
@@ -633,11 +633,11 @@ function GradeLevelRow({
         aria-label="Choose grade level"
         aria-expanded={open}
         title="Choose grade level"
-        className="w-full min-h-[56px] flex items-center justify-between gap-3"
+        className="w-full min-h-[3.5rem] flex items-center justify-between gap-3"
       >
-        <span className="text-[15px] font-medium text-slate-900 dark:text-white">Grade level</span>
+        <span className="text-[0.9375rem] font-medium text-slate-900 dark:text-white">Grade level</span>
         <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-          <span className="text-[15px]">{gradeLevel}</span>
+          <span className="text-[0.9375rem]">{gradeLevel}</span>
           <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
         </span>
       </button>
@@ -775,7 +775,7 @@ const CalendarWidget = memo(function CalendarWidget({ monthLabel, days, onShiftM
       className="rounded-[20px] bg-white dark:bg-slate-900 dark:ring-1 dark:ring-slate-800 p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.05),0_10px_20px_-5px_rgba(0,0,0,0.03)] dark:shadow-none"
     >
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-white" aria-live="polite">
+        <h2 className="text-[0.9375rem] font-semibold tracking-tight text-slate-900 dark:text-white" aria-live="polite">
           {monthLabel}
         </h2>
         <div className="flex items-center gap-0.5 -mr-1.5">
@@ -813,7 +813,7 @@ const DailyAgenda = memo(function DailyAgenda({ selectedKey, exams, history, onA
         <button
           type="button"
           onClick={onAddExam}
-          className="group inline-flex items-center gap-1 text-[13px] font-semibold text-focus-primary transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:underline underline-offset-4"
+          className="group inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-focus-primary transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:underline underline-offset-4"
         >
           <Plus className="w-3.5 h-3.5 transition-transform group-hover:rotate-90" aria-hidden />
           Add Exam
@@ -826,7 +826,7 @@ const DailyAgenda = memo(function DailyAgenda({ selectedKey, exams, history, onA
             <CalendarDays className="w-5 h-5 text-slate-400" strokeWidth={1.75} aria-hidden />
           </span>
           <p className="text-sm font-medium text-slate-600 dark:text-slate-300">No exams on this day</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400 max-w-[16rem]">
+          <p className="mt-1 text-[0.8125rem] leading-relaxed text-slate-500 dark:text-slate-400 max-w-[16rem]">
             Mark exam days your teacher gave you and we'll remind you to study.
           </p>
         </div>
@@ -849,7 +849,7 @@ const DailyAgenda = memo(function DailyAgenda({ selectedKey, exams, history, onA
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{exam.notes}</p>
                     )}
                     {linked && (
-                      <span className="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold text-focus-primary bg-focus-primary/10 rounded-full px-2 py-0.5">
+                      <span className="inline-flex items-center gap-1 mt-1.5 text-[0.625rem] font-bold text-focus-primary bg-focus-primary/10 rounded-full px-2 py-0.5">
                         {linked.title}
                       </span>
                     )}

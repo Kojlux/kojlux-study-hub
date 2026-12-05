@@ -38,7 +38,7 @@ const HEADER_CSS = `
 }
 .kh-shell .kh-header .kh-brand-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 400;
   line-height: 1.3;
   letter-spacing: 0;

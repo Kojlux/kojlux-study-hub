@@ -68,7 +68,7 @@ export default function ImageQueryGallery({ queries }: { queries?: string[] }) {
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 space-y-3">
-      <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
+      <p className="text-[0.6875rem] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
         <ImageIcon className="w-3.5 h-3.5" /> Visuals
       </p>
       {loading && (
@@ -84,7 +84,7 @@ export default function ImageQueryGallery({ queries }: { queries?: string[] }) {
           if (!imgs || imgs.length === 0) return null;
           return (
             <div key={q} className="space-y-1.5">
-              <p className="text-[10px] font-semibold text-slate-400">{q}</p>
+              <p className="text-[0.625rem] font-semibold text-slate-400">{q}</p>
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {imgs.map((img, i) => (
                   <button

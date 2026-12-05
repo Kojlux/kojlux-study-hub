@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeft, Brain, Maximize2, PartyPopper, RotateCw, SkipForward, Plus, Image as ImageIcon, X, FolderOpen,
+  ArrowDown, ArrowLeft, ArrowUp, Brain, Check, Maximize2, PartyPopper, RotateCw, SkipForward, Plus, Image as ImageIcon, X, FolderOpen,
 } from 'lucide-react';
 import { RecallCard, HistoryItem, Collection } from '../types';
 import { scheduleNextReview, isDue, RecallRating, makeRecallCard } from '../lib/spacedRepetition';
@@ -77,6 +77,15 @@ function ReviewQueueInner({
   );
   const readyCards = useMemo(() => [...cards.filter(isDue), ...newCards], [cards, newCards]);
   const dueIds = useMemo(() => readyCards.map((c) => c.id), [readyCards]);
+  const sourceGroups = useMemo(() => {
+    const groups = new Map<string, RecallCard[]>();
+    readyCards.forEach((card) => {
+      const source = card.sourceTitle?.trim() || 'Untitled source';
+      groups.set(source, [...(groups.get(source) ?? []), card]);
+    });
+    return [...groups].map(([source, sourceCards]) => ({ source, cards: sourceCards }));
+  }, [readyCards]);
+  const sourceIds = useMemo(() => sourceGroups.map(({ source }) => source), [sourceGroups]);
 
   // Session order is tracked separately from `cards` so that "Skip" can push
   // a card to the back of today's queue without touching its schedule —
@@ -84,6 +93,20 @@ function ReviewQueueInner({
   // whichever cards are currently due: newly-due cards are appended, cards
   // that are no longer due (because they were just rated) drop out.
   const [sessionQueue, setSessionQueue] = useState<string[]>(() => dueIds);
+  const [selectedSources, setSelectedSources] = useState<Set<string> | null>(null);
+  const [sourceOrder, setSourceOrder] = useState<string[]>([]);
+  const [sessionSources, setSessionSources] = useState<Set<string> | null>(null);
+  const sessionSourcesKey = sessionSources ? [...sessionSources].join(',') : '';
+
+  useEffect(() => {
+    setSourceOrder((previous) => [
+      ...previous.filter((source) => sourceIds.includes(source)),
+      ...sourceIds.filter((source) => !previous.includes(source)),
+    ]);
+    setSelectedSources((previous) => previous === null
+      ? null
+      : new Set([...previous].filter((source) => sourceIds.includes(source))));
+  }, [sourceIds]);
 
   // Non-null while playing through a saved collection instead of today's due
   // cards — holds the label shown in the header (e.g. a collection name or
@@ -95,13 +118,18 @@ function ReviewQueueInner({
 
   useEffect(() => {
     if (collectionLabel) return;
+    const eligibleDueIds = sessionSources
+      ? readyCards
+          .filter((card) => sessionSources.has(card.sourceTitle?.trim() || 'Untitled source'))
+          .map((card) => card.id)
+      : dueIds;
     setSessionQueue((prev) => {
-      const stillDue = prev.filter((id) => dueIds.includes(id));
-      const newlyDue = dueIds.filter((id) => !prev.includes(id));
+      const stillDue = prev.filter((id) => eligibleDueIds.includes(id));
+      const newlyDue = eligibleDueIds.filter((id) => !prev.includes(id));
       return [...stillDue, ...newlyDue];
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dueIds.join(','), collectionLabel]);
+  }, [dueIds.join(','), collectionLabel, sessionSourcesKey]);
 
   const [explanation, setExplanation] = useState('');
   const [revealed, setRevealed] = useState(false);
@@ -156,6 +184,7 @@ function ReviewQueueInner({
   // flip card, no scheduling. Called from the Saved tab's "Play" button.
   const playCollection = (collectionCards: RecallCard[], label: string) => {
     setSessionQueue(collectionCards.map((c) => c.id));
+    setSessionSources(null);
     setCollectionLabel(label);
     setExplanation('');
     setRevealed(false);
@@ -164,6 +193,7 @@ function ReviewQueueInner({
   // Leave a collection session and go back to today's due cards.
   const exitCollection = () => {
     setCollectionLabel(null);
+    setSessionSources(null);
     setSessionQueue(dueIds);
     setExplanation('');
     setRevealed(false);
@@ -239,23 +269,115 @@ function ReviewQueueInner({
   );
 
   const sessionControl = (
-    <div className="flex items-center justify-between gap-3">
-      <h2 className="text-sm font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
-        {focusMode ? 'Flashcard review' : 'Review your flashcards'}
-      </h2>
-      {focusMode ? (
-        null
-      ) : (
-        <button
-          type="button"
-          onClick={() => onFocusModeChange(true)}
-          disabled={readyCards.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-focus-primary px-4 py-2.5 text-xs font-bold text-white transition active:scale-[0.98] disabled:opacity-40"
-        >
-          <Brain className="h-3.5 w-3.5" /> Start Review
-        </button>
+    <>
+      <div className="flex items-center justify-between gap-2 sm:gap-3">
+        <h2 className="text-sm font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+          {focusMode ? 'Flashcard review' : 'Review your flashcards'}
+        </h2>
+        {!focusMode && (
+          <button
+            type="button"
+            onClick={() => {
+              const chosen = selectedSources ?? new Set(sourceIds);
+              const orderedCards = sourceOrder
+                .filter((source) => chosen.has(source))
+                .flatMap((source) => sourceGroups.find((group) => group.source === source)?.cards ?? []);
+              setSessionQueue(orderedCards.map((card) => card.id));
+              setSessionSources(chosen);
+              setCollectionLabel(null);
+              setExplanation('');
+              setRevealed(false);
+              onFocusModeChange(true);
+            }}
+            disabled={!sourceGroups.length || (selectedSources !== null && selectedSources.size === 0)}
+            className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-focus-primary px-3 py-2 text-xs font-bold text-white transition active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:px-4 sm:py-2.5"
+          >
+            <Brain className="h-3.5 w-3.5" />
+            <span className="sm:hidden">Start</span>
+            <span className="hidden sm:inline">Start review</span>
+          </button>
+        )}
+      </div>
+      {!focusMode && sourceGroups.length > 0 && (
+        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-end justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-5">
+            <div>
+              <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Build your session</p>
+              <p className="mt-0.5 text-[0.6875rem] text-slate-400">Choose topics and set their order</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelectedSources(selectedSources?.size === sourceIds.length ? new Set() : null)}
+              className="shrink-0 text-[0.6875rem] font-bold text-focus-primary"
+            >
+              {selectedSources?.size === sourceIds.length ? 'Clear all' : 'Select all'}
+            </button>
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {sourceOrder.map((source) => {
+              const group = sourceGroups.find((item) => item.source === source);
+              if (!group) return null;
+              const selected = selectedSources === null || selectedSources.has(source);
+              const index = sourceOrder.indexOf(source);
+              return (
+                <div key={source} className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={`${selected ? 'Remove' : 'Add'} ${source} ${selected ? 'from' : 'to'} the review session`}
+                    onClick={() => setSelectedSources((previous) => {
+                      const next = new Set(previous ?? sourceIds);
+                      if (next.has(source)) next.delete(source);
+                      else next.add(source);
+                      return next;
+                    })}
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
+                      selected
+                        ? 'border-focus-primary bg-focus-primary text-white'
+                        : 'border-slate-300 text-transparent dark:border-slate-600'
+                    }`}
+                  >
+                    {selected && <Check className="h-3 w-3" aria-hidden="true" />}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Move ${source} up`}
+                    disabled={index === 0}
+                    onClick={() => setSourceOrder((order) => {
+                      const next = [...order];
+                      [next[index - 1], next[index]] = [next[index], next[index - 1]];
+                      return next;
+                    })}
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 disabled:opacity-30 dark:hover:bg-slate-800"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Move ${source} down`}
+                    disabled={index === sourceOrder.length - 1}
+                    onClick={() => setSourceOrder((order) => {
+                      const next = [...order];
+                      [next[index], next[index + 1]] = [next[index + 1], next[index]];
+                      return next;
+                    })}
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 disabled:opacity-30 dark:hover:bg-slate-800"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" />
+                  </button>
+                  <span className={`min-w-0 flex-1 truncate text-xs font-semibold ${selected ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'}`}>
+                    {source}
+                  </span>
+                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[0.625rem] font-bold tabular-nums text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                    {group.cards.length}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       )}
-    </div>
+    </>
   );
 
   if (!collectionLabel && readyCards.length === 0) {
@@ -278,7 +400,7 @@ function ReviewQueueInner({
                 <PartyPopper className="w-8 h-8 text-focus-sage-dark" />
               </div>
               <h2 className="text-base font-black text-slate-900 dark:text-white">All caught up</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[240px]">
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[85%]">
                 Nothing due right now. New cards appear here automatically from your quizzes and summaries — come back later for spaced review.
               </p>
             </div>
@@ -291,6 +413,30 @@ function ReviewQueueInner({
     );
   }
 
+  if (!current && focusMode && sessionSources) {
+    return (
+      <div className="flex min-h-[calc(100svh-2rem)] w-full flex-col items-center justify-center gap-4 text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-focus-sage/15">
+          <PartyPopper className="h-7 w-7 text-focus-sage-dark" />
+        </div>
+        <div>
+          <h2 className="text-base font-black text-slate-900 dark:text-white">Session complete</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">You finished the selected topics.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setSessionSources(null);
+            setSessionQueue(dueIds);
+            onFocusModeChange(false);
+          }}
+          className="rounded-xl bg-focus-primary px-4 py-2.5 text-sm font-bold text-white"
+        >
+          Back to Review
+        </button>
+      </div>
+    );
+  }
   if (!current) return null; // sessionQueue syncing after a rate/skip; renders next tick
 
   // If the material this card came from included a photo (a quiz/summary
@@ -306,7 +452,7 @@ function ReviewQueueInner({
         {collectionLabel ? (
           <>
             <span
-              className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide"
+              className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide"
               title="Playing through this saved collection — no scheduling involved"
             >
               <FolderOpen className="w-3.5 h-3.5 text-focus-primary" /> {collectionLabel}
@@ -315,7 +461,7 @@ function ReviewQueueInner({
               type="button"
               onClick={exitCollection}
               title="Exit and return to today's due cards"
-              className="flex items-center gap-1 text-[11px] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="flex items-center gap-1 text-[0.6875rem] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
             >
               <X className="w-3.5 h-3.5" /> Exit
             </button>
@@ -323,13 +469,13 @@ function ReviewQueueInner({
         ) : (
           <>
             <span
-              className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide"
+              className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide"
               title="Cards scheduled for review today, based on spaced repetition"
             >
               <Brain className="w-3.5 h-3.5 text-focus-primary" />
               {dueCards.length} due{newCards.length > 0 ? ` · ${newCards.length} new ready to study` : ''}
             </span>
-            <span className="text-[11px] text-slate-400">{current.sourceTitle}</span>
+            <span className="text-[0.6875rem] text-slate-400">{current.sourceTitle}</span>
           </>
         )}
       </div>}
@@ -359,14 +505,14 @@ function ReviewQueueInner({
             </div>
           );
         })}
-      <div style={{ perspective: '1500px' }} className={`relative z-10 min-h-[320px] ${focusMode ? 'min-h-[min(70svh,620px)]' : ''}`}>
+      <div style={{ perspective: '1500px' }} className={`relative z-10 min-h-[60vh] ${focusMode ? 'min-h-[min(70svh,620px)]' : ''}`}>
         <div
           style={{
             transformStyle: 'preserve-3d',
             transition: 'transform 0.5s',
             transform: revealed ? 'rotateY(180deg)' : 'rotateY(0deg)',
           }}
-          className={`relative w-full h-full min-h-[320px] ${focusMode ? 'min-h-[min(70svh,620px)]' : ''}`}
+          className={`relative w-full h-full min-h-[60vh] ${focusMode ? 'min-h-[min(70svh,620px)]' : ''}`}
         >
           {/* Lock: outside full-screen review the card can't be used; any
               tap on it asks whether to start a review instead. */}
@@ -386,7 +532,7 @@ function ReviewQueueInner({
             {/* Only this part scrolls — long prompts never push Skip/Flip
                 Card out of reach the way they used to. */}
             <div className="flex-1 overflow-y-auto p-6 pb-3">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Question</p>
+              <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-2">Question</p>
               {cardImage && (
                 <button
                   type="button"
@@ -452,7 +598,7 @@ function ReviewQueueInner({
                 actually advance to the next card, so they can't be allowed
                 to end up out of reach on a long answer or short screen. */}
             <div className="flex-1 overflow-y-auto p-6 pb-3">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Answer</p>
+              <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-2">Answer</p>
               {cardImage && (
                 <button
                   type="button"
@@ -469,11 +615,11 @@ function ReviewQueueInner({
               )}
               <MathText text={current.prompt} className="mb-3 block text-sm font-bold text-slate-800 dark:text-slate-100 leading-relaxed" />
               <div className="bg-focus-sage/10 border border-focus-sage/25 rounded-xl p-3">
-                <p className="text-[10px] font-bold text-focus-sage-dark uppercase tracking-wide mb-1">Target answer</p>
+                <p className="text-[0.625rem] font-bold text-focus-sage-dark uppercase tracking-wide mb-1">Target answer</p>
                 <MathText text={current.answer} className="block text-xs text-slate-700 dark:text-slate-200" />
               </div>
               <div className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 mt-3">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1">Your answer</p>
+                <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-wide mb-1">Your answer</p>
                 {explanation.trim() ? (
                   <MathText text={explanation} className="block text-xs text-slate-600 dark:text-slate-300" />
                 ) : (
@@ -512,7 +658,7 @@ function ReviewQueueInner({
               ) : (
                 <>
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">How well did you recall it?</p>
+                    <p className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">How well did you recall it?</p>
                     <div className="flex items-center gap-3">
                       <ShareCardButton card={current} />
                       <SaveCardControl card={current} collections={collections} onUpdateCard={onUpdateCard} onAddCollection={onAddCollection} />
@@ -680,7 +826,7 @@ function ManualFlashcardSection({
       {open && (
         <Modal onClose={close} title="New flashcard">
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Front</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Front</label>
             <textarea
               value={front}
               onChange={(e) => setFront(e.target.value)}
@@ -691,7 +837,7 @@ function ManualFlashcardSection({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Back</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Back</label>
             <textarea
               value={back}
               onChange={(e) => setBack(e.target.value)}
@@ -701,7 +847,7 @@ function ManualFlashcardSection({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Image (optional)</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Image (optional)</label>
             {image ? (
               <div className="relative inline-block">
                 <img src={image} className="max-h-28 rounded-xl object-contain border border-slate-200 dark:border-slate-700" />
@@ -733,7 +879,7 @@ function ManualFlashcardSection({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Label (optional)</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Label (optional)</label>
             <input
               value={label}
               onChange={(e) => setLabel(e.target.value)}
@@ -742,7 +888,7 @@ function ManualFlashcardSection({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Collection (optional)</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Collection (optional)</label>
             {collections.length > 0 && (
               <select
                 value={newCollectionName ? '' : collectionId}
@@ -807,7 +953,7 @@ function RateButton({
     sage: 'bg-focus-sage/10 text-focus-sage-dark border-focus-sage/30',
   };
   return (
-    <button onClick={onClick} title={title} className={`py-2.5 rounded-xl text-[11px] font-bold border ${styles[color]}`}>
+    <button onClick={onClick} title={title} className={`py-2.5 rounded-xl text-[0.6875rem] font-bold border ${styles[color]}`}>
       {label}
     </button>
   );

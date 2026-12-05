@@ -12,10 +12,10 @@ export default function DataTableBlock({ table, title = 'Data' }: { table?: Data
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 space-y-2.5 overflow-x-auto">
-      <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
+      <p className="text-[0.6875rem] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
         <Table2 className="w-3.5 h-3.5" /> {title}
       </p>
-      <table className="text-xs w-full min-w-[280px] border-collapse">
+      <table className="text-xs w-full min-w-[70%] border-collapse">
         <thead>
           <tr>
             {table.headers.map((h, i) => (

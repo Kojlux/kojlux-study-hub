@@ -112,7 +112,7 @@ export function HistoryDetailModal({ item, onClose }: { item: HistoryItem; onClo
         </div>
 
         <div className="mb-5">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+          <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest">
             {item.type === 'quiz' ? 'Quiz' : 'Summary'}
           </p>
           <MathText text={item.title} className="mt-0.5 block text-xl font-black text-slate-900 dark:text-white" />
@@ -131,11 +131,11 @@ function QuizDetail({ data }: { data: QuizData }) {
       {data.questions.map((q, i) => (
         <div key={i} className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5">
           <MathText text={`${i + 1}. ${q.question}`} className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-200" />
-          <p className="text-[11px] text-focus-sage-dark dark:text-focus-sage font-semibold flex items-start gap-1">
+          <p className="text-[0.6875rem] text-focus-sage-dark dark:text-focus-sage font-semibold flex items-start gap-1">
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" /> <MathText text={q.correctAnswer} />
           </p>
           {q.visual && <div className="mt-2"><EducationalComponents components={[q.visual]} /></div>}
-          {q.explanation && <MathText text={q.explanation} className="mt-1 block text-[11px] italic text-slate-400" />}
+          {q.explanation && <MathText text={q.explanation} className="mt-1 block text-[0.6875rem] italic text-slate-400" />}
         </div>
       ))}
     </div>
@@ -145,9 +145,12 @@ function QuizDetail({ data }: { data: QuizData }) {
 function SummaryDetail({ data }: { data: SummaryData }) {
   return (
     <div className="space-y-3">
-      <MathText text={data.overview} className="block text-xs text-slate-600 dark:text-slate-300 leading-relaxed" />
+      <section>
+        <p className="mb-1.5 text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Overview</p>
+        <MathText text={data.overview} className="block text-xs text-slate-600 dark:text-slate-300 leading-relaxed" />
+      </section>
       <div className="space-y-1.5">
-        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Key points</p>
+        <p className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Key points</p>
         {data.keyPoints.map((kp, i) => (
           <div key={i} className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
             <span className="w-1.5 h-1.5 rounded-full bg-focus-primary mt-1.5 shrink-0" />
@@ -157,7 +160,7 @@ function SummaryDetail({ data }: { data: SummaryData }) {
       </div>
       {data.glossary?.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Glossary</p>
+          <p className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Glossary</p>
           {data.glossary.map((g, i) => (
             <div key={i} className="text-xs">
               <MathText text={`${g.term}: `} className="font-bold text-slate-800 dark:text-slate-100" />

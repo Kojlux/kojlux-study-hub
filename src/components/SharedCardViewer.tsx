@@ -65,7 +65,7 @@ export default function SharedCardViewer({ cardId, onAdd, onDismiss }: Props) {
     <div className="fixed inset-0 z-[180] bg-focus-bg dark:bg-slate-950 overflow-y-auto">
       <div className="max-w-md mx-auto min-h-screen flex flex-col p-5">
         <div className="flex items-center justify-between mb-4">
-          <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+          <span className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
             <Link2 className="w-3.5 h-3.5 text-focus-primary" /> Shared flashcard
           </span>
           <button
@@ -93,7 +93,7 @@ export default function SharedCardViewer({ cardId, onAdd, onDismiss }: Props) {
         {(state === 'error' || state === 'not-found') && (
           <div className="flex-1 flex flex-col items-center justify-center text-center gap-3">
             <AlertCircle className="w-8 h-8 text-rose-500" />
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[240px]">
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[85%]">
               {state === 'not-found'
                 ? "This shared card doesn't exist anymore."
                 : "Couldn't load this shared card right now."}
@@ -106,14 +106,14 @@ export default function SharedCardViewer({ cardId, onAdd, onDismiss }: Props) {
 
         {state !== 'loading' && state !== 'error' && state !== 'not-found' && (
           <>
-            <div style={{ perspective: '1500px' }} className="flex-1 min-h-[320px]">
+            <div style={{ perspective: '1500px' }} className="flex-1 min-h-[60vh]">
               <div
                 style={{
                   transformStyle: 'preserve-3d',
                   transition: 'transform 0.5s',
                   transform: revealed ? 'rotateY(180deg)' : 'rotateY(0deg)',
                 }}
-                className="relative w-full h-full min-h-[320px]"
+                className="relative w-full h-full min-h-[60vh]"
               >
                 {/* Front */}
                 <div
@@ -121,7 +121,7 @@ export default function SharedCardViewer({ cardId, onAdd, onDismiss }: Props) {
                   className="absolute inset-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl flex flex-col overflow-hidden"
                 >
                   <div className="flex-1 overflow-y-auto p-6">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Question</p>
+                    <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-2">Question</p>
                     {state.image && (
                       <img
                         src={state.image}
@@ -146,10 +146,10 @@ export default function SharedCardViewer({ cardId, onAdd, onDismiss }: Props) {
                   className="absolute inset-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl flex flex-col overflow-hidden"
                 >
                   <div className="flex-1 overflow-y-auto p-6">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Answer</p>
+                    <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-2">Answer</p>
                     <MathText text={state.prompt} className="mb-3 block text-sm font-bold text-slate-800 dark:text-slate-100 leading-relaxed" />
                     <div className="bg-focus-sage/10 border border-focus-sage/25 rounded-xl p-3">
-                      <p className="text-[10px] font-bold text-focus-sage-dark uppercase tracking-wide mb-1">Target answer</p>
+                      <p className="text-[0.625rem] font-bold text-focus-sage-dark uppercase tracking-wide mb-1">Target answer</p>
                       <MathText text={state.answer} className="block text-xs text-slate-700 dark:text-slate-200" />
                     </div>
                   </div>

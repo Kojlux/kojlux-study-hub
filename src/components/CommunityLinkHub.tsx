@@ -64,14 +64,14 @@ function CommunityLinkHubInner({ submitterId, onError }: Props) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+        <span className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
           <Link2 className="w-3.5 h-3.5 text-focus-primary" /> Community links
         </span>
         <button
           type="button"
           onClick={() => setShowSubmit(true)}
           title="Share an educational link with other students"
-          className="flex items-center gap-1 text-[11px] font-bold text-focus-primary"
+          className="flex items-center gap-1 text-[0.6875rem] font-bold text-focus-primary"
         >
           <PlusCircle className="w-3.5 h-3.5" /> Add link
         </button>
@@ -126,7 +126,7 @@ function CommunityLinkHubInner({ submitterId, onError }: Props) {
               >
                 <span className="min-w-0">
                   <span className="block text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{link.title}</span>
-                  <span className="block text-[10px] text-slate-400 truncate">
+                  <span className="block text-[0.625rem] text-slate-400 truncate">
                     {link.subjectTag} · {hostnameOf(link.url)}
                   </span>
                 </span>
@@ -186,7 +186,7 @@ function SubmitLinkModal({
   return (
     <Modal onClose={onClose} title="Share an educational link">
       <div className="space-y-1.5">
-        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Title</label>
+        <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Title</label>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -195,7 +195,7 @@ function SubmitLinkModal({
         />
       </div>
       <div className="space-y-1.5">
-        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">URL</label>
+        <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">URL</label>
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
@@ -204,7 +204,7 @@ function SubmitLinkModal({
         />
       </div>
       <div className="space-y-1.5">
-        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Subject/topic tag</label>
+        <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Subject/topic tag</label>
         <input
           value={subjectTag}
           onChange={(e) => setSubjectTag(e.target.value)}

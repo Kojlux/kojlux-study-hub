@@ -122,7 +122,7 @@ export default function CalendarScreen({ exams, history, onAddExam, onUpdateExam
       <div>
         <div className="grid grid-cols-7 mb-1.5">
           {WEEKDAY_LABELS.map((w, i) => (
-            <p key={i} className="text-center text-[10px] font-bold text-slate-400 uppercase">
+            <p key={i} className="text-center text-[0.625rem] font-bold text-slate-400 uppercase">
               {w}
             </p>
           ))}
@@ -167,14 +167,14 @@ export default function CalendarScreen({ exams, history, onAddExam, onUpdateExam
 
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">
+          <p className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">
             {parseDateOnly(selectedDate).toLocaleDateString(undefined, {
               weekday: 'long',
               month: 'long',
               day: 'numeric',
             })}
           </p>
-          <button onClick={() => setSheetExam('new')} className="flex items-center gap-1 text-[11px] font-bold text-focus-primary">
+          <button onClick={() => setSheetExam('new')} className="flex items-center gap-1 text-[0.6875rem] font-bold text-focus-primary">
             <Plus className="w-3.5 h-3.5" /> Add Exam
           </button>
         </div>
@@ -182,7 +182,7 @@ export default function CalendarScreen({ exams, history, onAddExam, onUpdateExam
         {selectedExams.length === 0 ? (
           <div className="bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-5 text-center">
             <CalendarDays className="w-5 h-5 text-slate-300 dark:text-slate-700 mx-auto mb-1.5" />
-            <p className="text-[11px] text-slate-400">No exams on this day yet.</p>
+            <p className="text-[0.6875rem] text-slate-400">No exams on this day yet.</p>
           </div>
         ) : (
           selectedExams.map((exam) => {
@@ -196,10 +196,10 @@ export default function CalendarScreen({ exams, history, onAddExam, onUpdateExam
                 <span className={`w-2.5 h-2.5 rounded-full mt-1 shrink-0 ${examColor(exam.color).dot}`} />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{exam.title}</p>
-                  {exam.subject && <p className="text-[11px] text-slate-400">{exam.subject}</p>}
-                  {exam.notes && <p className="text-[11px] text-slate-400 mt-1 line-clamp-2">{exam.notes}</p>}
+                  {exam.subject && <p className="text-[0.6875rem] text-slate-400">{exam.subject}</p>}
+                  {exam.notes && <p className="text-[0.6875rem] text-slate-400 mt-1 line-clamp-2">{exam.notes}</p>}
                   {linked && (
-                    <span className="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold text-focus-primary bg-focus-primary/10 rounded-full px-2 py-0.5">
+                    <span className="inline-flex items-center gap-1 mt-1.5 text-[0.625rem] font-bold text-focus-primary bg-focus-primary/10 rounded-full px-2 py-0.5">
                       <Link2 className="w-2.5 h-2.5" /> {linked.title}
                     </span>
                   )}
@@ -309,7 +309,7 @@ export function ExamSheet({
 
         <div className="space-y-5 flex-1">
           <div>
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Title</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Title</label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -319,18 +319,18 @@ export function ExamSheet({
           </div>
 
           <div>
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Date</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Date</label>
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
               className="mt-1.5 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none focus:border-focus-primary"
             />
-            <p className="text-[10px] text-slate-400 mt-1">We'll remind you to study the evening before.</p>
+            <p className="text-[0.625rem] text-slate-400 mt-1">We'll remind you to study the evening before.</p>
           </div>
 
           <div>
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Subject (optional)</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Subject (optional)</label>
             <input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
@@ -340,7 +340,7 @@ export function ExamSheet({
           </div>
 
           <div>
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Color tag</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Color tag</label>
             <div className="flex gap-2.5 mt-1.5">
               {EXAM_COLORS.map((c) => (
                 <button
@@ -355,7 +355,7 @@ export function ExamSheet({
 
           {linkable.length > 0 && (
             <div>
-              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Link study material (optional)</label>
+              <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Link study material (optional)</label>
               <select
                 value={linkedHistoryId}
                 onChange={(e) => setLinkedHistoryId(e.target.value)}
@@ -373,7 +373,7 @@ export function ExamSheet({
           )}
 
           <div>
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Notes (optional)</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Notes (optional)</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}

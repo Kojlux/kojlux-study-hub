@@ -396,20 +396,20 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
             <span className="min-w-0 flex-1">
               <span className="block text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{material.title}</span>
               {material.description && (
-                <span className="block text-[11px] leading-snug text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
+                <span className="block text-[0.6875rem] leading-snug text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
                   {material.description}
                 </span>
               )}
               <span className="flex items-center flex-wrap gap-1 mt-1.5">
-                <span className="inline-flex px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                <span className="inline-flex px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400">
                   {material.gradeLevel}
                 </span>
                 {material.subjectTag && (
-                  <span className="inline-flex px-1.5 py-0.5 rounded-md bg-focus-primary/10 text-[10px] font-semibold text-focus-primary">
+                  <span className="inline-flex px-1.5 py-0.5 rounded-md bg-focus-primary/10 text-[0.625rem] font-semibold text-focus-primary">
                     {material.subjectTag}
                   </span>
                 )}
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[0.625rem] text-slate-400">
                   {material.kind === 'file' ? formatSize(material.fileSizeBytes) : hostnameOf(material.url)}
                 </span>
               </span>
@@ -425,10 +425,10 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+        <span className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
           <Link2 className="w-3.5 h-3.5 text-focus-primary" /> Materials
           {activeTab === 'browse' && !loadingRecent && !searching && results.length > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold normal-case tracking-normal text-slate-500 dark:text-slate-400">
+            <span className="inline-flex items-center justify-center min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[0.625rem] font-bold normal-case tracking-normal text-slate-500 dark:text-slate-400">
               {results.length}
             </span>
           )}
@@ -437,7 +437,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
           type="button"
           onClick={() => (currentUserId ? setShowSubmit(true) : onError('Sign in to share a material.'))}
           title={currentUserId ? 'Share a study material with other students' : 'Sign in to share a material'}
-          className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${
+          className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.6875rem] font-bold transition ${
             currentUserId
               ? 'bg-focus-primary/10 text-focus-primary hover:bg-focus-primary/15'
               : 'text-slate-400'
@@ -448,7 +448,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
       </div>
 
       {!currentUserId && (
-        <p className="text-[10px] text-slate-400 text-center">Sign in to share a material or save one to Shared with me.</p>
+        <p className="text-[0.625rem] text-slate-400 text-center">Sign in to share a material or save one to Shared with me.</p>
       )}
 
       {currentUserId && (
@@ -518,7 +518,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
             <span className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
               <Search className="w-4 h-4 text-slate-300 dark:text-slate-600" />
             </span>
-            <p className="text-xs text-slate-400 max-w-[220px]">
+            <p className="text-xs text-slate-400 max-w-[85%]">
               {searched ? (
                 <>No matches for &ldquo;{queryText}&rdquo; — try a different grade or subject, or share one yourself.</>
               ) : (
@@ -562,13 +562,13 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
 
               const confirmRow = confirming ? (
                 <div className="flex items-center justify-between gap-2 px-3 py-2 bg-red-50 dark:bg-red-950/30 border-t border-red-100 dark:border-red-900/40">
-                  <span className="text-[11px] font-bold text-red-600 dark:text-red-400">Delete this post?</span>
+                  <span className="text-[0.6875rem] font-bold text-red-600 dark:text-red-400">Delete this post?</span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => setConfirmingDeleteId(null)}
                       disabled={busy}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 dark:text-slate-300 disabled:opacity-50"
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 dark:text-slate-300 disabled:opacity-50"
                     >
                       <X className="w-3 h-3" /> Cancel
                     </button>
@@ -576,7 +576,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
                       type="button"
                       onClick={() => void handleDelete(material)}
                       disabled={busy}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white bg-red-500 disabled:opacity-50"
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold text-white bg-red-500 disabled:opacity-50"
                     >
                       {busy ? <Skeleton className="h-3 w-3 rounded-full" /> : <Check className="w-3 h-3" />}
                       {busy ? 'Deleting…' : 'Confirm'}
@@ -614,7 +614,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
             <span className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
               <Heart className="w-4 h-4 text-slate-300 dark:text-slate-600" />
             </span>
-            <p className="text-xs text-slate-400 max-w-[220px]">
+            <p className="text-xs text-slate-400 max-w-[85%]">
               Nothing saved yet — tap the heart on anything in Browse to keep it here.
             </p>
           </div>
@@ -622,7 +622,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
           <div className="space-y-4">
             {groupBySubject(savedMaterials).map(([subject, group]) => (
               <div key={subject} className="space-y-2">
-                <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wide">{subject}</span>
+                <span className="block text-[0.625rem] font-bold text-slate-400 uppercase tracking-wide">{subject}</span>
                 {group.map((material) => {
                   const removing = removingSavedId === material.id;
                   // Removes this from the user's own saved list only —
@@ -773,11 +773,11 @@ function MaterialPreviewModal({
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-slate-700 dark:text-slate-200 leading-snug">{material.title}</p>
           <div className="flex items-center flex-wrap gap-1 mt-1.5">
-            <span className="inline-flex px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+            <span className="inline-flex px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400">
               {material.gradeLevel}
             </span>
             {material.subjectTag && (
-              <span className="inline-flex px-1.5 py-0.5 rounded-md bg-focus-primary/10 text-[10px] font-semibold text-focus-primary">
+              <span className="inline-flex px-1.5 py-0.5 rounded-md bg-focus-primary/10 text-[0.625rem] font-semibold text-focus-primary">
                 {material.subjectTag}
               </span>
             )}
@@ -790,12 +790,12 @@ function MaterialPreviewModal({
       )}
 
       <div className="flex items-center gap-2.5 py-2.5 border-t border-b border-slate-100 dark:border-slate-800">
-        <span className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-500 dark:text-slate-400 shrink-0">
+        <span className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[0.625rem] font-bold text-slate-500 dark:text-slate-400 shrink-0">
           {uploaderName.slice(0, 1).toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">{uploaderName}</p>
-          <p className="text-[10px] text-slate-400">
+          <p className="text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 truncate">{uploaderName}</p>
+          <p className="text-[0.625rem] text-slate-400">
             {uploadedAt ? formatRelativeTime(uploadedAt) : 'Shared with the class'}
             {material.kind === 'file' && material.fileSizeBytes ? ` · ${formatSize(material.fileSizeBytes)}` : ''}
           </p>
@@ -804,7 +804,7 @@ function MaterialPreviewModal({
 
       {material.kind === 'link' && (
         <div
-          className={`flex items-start gap-2 p-2.5 rounded-xl text-[11px] leading-snug ${
+          className={`flex items-start gap-2 p-2.5 rounded-xl text-[0.6875rem] leading-snug ${
             unfamiliarHost
               ? 'bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400'
               : 'bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400'
@@ -846,7 +846,7 @@ function MaterialPreviewModal({
         <button
           type="button"
           onClick={onReport}
-          className="w-full text-center text-[10px] text-slate-400 hover:text-red-500 transition pt-1"
+          className="w-full text-center text-[0.625rem] text-slate-400 hover:text-red-500 transition pt-1"
         >
           Report a problem with this material
         </button>
@@ -947,7 +947,7 @@ function SubmitMaterialModal({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Title</label>
+        <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Title</label>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -958,7 +958,7 @@ function SubmitMaterialModal({
 
       {mode === 'link' ? (
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">URL</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">URL</label>
           <input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
@@ -968,7 +968,7 @@ function SubmitMaterialModal({
         </div>
       ) : (
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">File</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">File</label>
           <input
             type="file"
             accept={MATERIAL_ACCEPTED_FILE_TYPES}
@@ -987,23 +987,23 @@ function SubmitMaterialModal({
               })()}
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{file.name}</span>
-                <span className={`block text-[10px] ${fileTooBig ? 'text-red-500 font-bold' : 'text-slate-400'}`}>
+                <span className={`block text-[0.625rem] ${fileTooBig ? 'text-red-500 font-bold' : 'text-slate-400'}`}>
                   {(file.size / (1024 * 1024)).toFixed(1)}MB
                   {fileTooBig && ` — too big, max ${capMb}MB. Try a link instead.`}
                 </span>
               </span>
             </div>
           ) : (
-            <p className="text-[10px] text-slate-400">Images, video, PDFs, or docs — up to {capMb}MB.</p>
+            <p className="text-[0.625rem] text-slate-400">Images, video, PDFs, or docs — up to {capMb}MB.</p>
           )}
-          <p className="text-[10px] text-slate-400">
+          <p className="text-[0.625rem] text-slate-400">
             Downloaded to auto-delete after ~75 days to keep storage low — others can still save a copy in the meantime.
           </p>
         </div>
       )}
 
       <div className="space-y-1.5">
-        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Grade level</label>
+        <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Grade level</label>
         <select
           value={gradeLevel}
           onChange={(e) => setGradeLevel(e.target.value)}
@@ -1018,7 +1018,7 @@ function SubmitMaterialModal({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Subject/topic (optional)</label>
+        <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Subject/topic (optional)</label>
         <input
           value={subjectTag}
           onChange={(e) => setSubjectTag(e.target.value)}
@@ -1029,8 +1029,8 @@ function SubmitMaterialModal({
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">What is this material?</label>
-          <span className={`text-[10px] font-bold ${overWordLimit ? 'text-red-500' : 'text-slate-400'}`}>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">What is this material?</label>
+          <span className={`text-[0.625rem] font-bold ${overWordLimit ? 'text-red-500' : 'text-slate-400'}`}>
             {wordCount}/{MATERIAL_DESCRIPTION_MAX_WORDS} words
           </span>
         </div>

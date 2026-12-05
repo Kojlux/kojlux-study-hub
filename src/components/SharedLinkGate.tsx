@@ -192,9 +192,9 @@ export default function SharedLinkGate({
                 {notFound && <p className="text-xs text-slate-500">This share link is no longer available.</p>}
                 {(card || collection) && (
                   <>
-                    <p className="text-[10px] font-bold text-focus-primary uppercase tracking-wide mb-0.5">Shared with you</p>
+                    <p className="text-[0.625rem] font-bold text-focus-primary uppercase tracking-wide mb-0.5">Shared with you</p>
                     <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{title}</p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{preview}</p>
+                    <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 truncate">{preview}</p>
                     <button
                       onClick={() => setPickerOpen(true)}
                       className="mt-2 flex items-center gap-1.5 text-xs font-bold text-white bg-focus-primary px-3 py-2 rounded-xl"
@@ -238,7 +238,7 @@ export default function SharedLinkGate({
           {notFound && <p className="text-xs text-slate-500 text-center">This share link is no longer available.</p>}
           {(card || collection) && (
             <>
-              <p className="text-[10px] font-bold text-focus-primary uppercase tracking-wide">Shared with you</p>
+              <p className="text-[0.625rem] font-bold text-focus-primary uppercase tracking-wide">Shared with you</p>
               <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{title}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">{preview}</p>
               <div className="space-y-2 pt-2">

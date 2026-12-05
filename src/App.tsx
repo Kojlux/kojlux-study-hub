@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut, updateProfile, type User } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection as fsCollection, increment } from 'firebase/firestore';
 import { auth, db } from './firebase';
-import { AlertCircle, X, ArrowLeft, Camera, Bell, UserRound, Mail, Palette, ShieldCheck } from 'lucide-react';
+import { AlertCircle, X, ArrowLeft, Camera, Info, UserRound, Mail, Palette, ShieldCheck } from 'lucide-react';
 
 import { AgeBand, HistoryItem, RecallCard, ExamEvent, Collection, NotificationItem, SummaryData } from './types';
 import { loadLocal, requestPersistentStorage, saveLocal, scopedKey } from './lib/storage';
@@ -1142,16 +1142,16 @@ function AppContent() {
       {isNotificationSupported() && notifPermission === 'default' && !notifBannerDismissed && (recallCards.length > 0 || user) && (
         <div className="px-5 pb-3">
           <div className="flex items-start gap-2.5 bg-focus-primary/10 dark:bg-focus-primary/15 border border-focus-primary/25 rounded-2xl p-3">
-            <Bell className="w-4 h-4 text-focus-primary shrink-0 mt-0.5" />
+            <Info className="w-4 h-4 text-focus-primary shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-[0.6875rem] text-slate-600 dark:text-slate-300 leading-relaxed">
                 Want a nudge when a review is ready? Turn on notifications and we'll let you know.
               </p>
               <div className="flex gap-4 mt-1.5">
-                <button onClick={enableNotifications} className="text-[11px] font-bold text-focus-primary">
+                <button onClick={enableNotifications} className="text-[0.6875rem] font-bold text-focus-primary">
                   Enable Notifications
                 </button>
-                <button onClick={() => setNotifBannerDismissed(true)} className="text-[11px] font-bold text-slate-400">
+                <button onClick={() => setNotifBannerDismissed(true)} className="text-[0.6875rem] font-bold text-slate-400">
                   Not now
                 </button>
               </div>
@@ -1297,20 +1297,6 @@ function AppContent() {
                 <h1 className="text-sm font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
                   {SCREEN_TITLES[activeTab]}
                 </h1>
-                {/* No bell on the Quiz and NoteCraft pages, so nothing pulls focus from creating. */}
-                {activeTab !== 'quiz' && activeTab !== 'notecraft' && (
-                  <button
-                    type="button"
-                    onClick={() => openNotifications()}
-                    aria-label="Notifications, calendar and settings"
-                    className="relative shrink-0 w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center"
-                  >
-                    <Bell className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-                    {notifications.some((n) => !n.read) && (
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-focus-primary" />
-                    )}
-                  </button>
-                )}
               </header>
             )}
             {!focusSession && appNotices}
@@ -1466,7 +1452,7 @@ function QuizBuilderOrSummarizer(props: {
         <section className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-indigo-950 dark:border-indigo-900/70 dark:bg-indigo-950/40 dark:text-indigo-100" aria-live="polite">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-black uppercase tracking-wide">
+              <p className="text-[0.6875rem] font-black uppercase tracking-wide">
                 Your first {props.firstStudyGuideKind === 'notes' ? 'notes' : 'quiz'} · Step {props.firstStudyGuideStep === 'source' ? '2' : '3'} of 3
               </p>
               <p className="mt-1 text-sm leading-relaxed">
@@ -1607,7 +1593,7 @@ function WelcomeGate({
                 {privacyAccepted ? 'Policy accepted' : 'I accept the Privacy Policy'}
               </button>
               {privacyDeclined && (
-                <p className="text-[11px] text-rose-600 dark:text-rose-400">
+                <p className="text-[0.6875rem] text-rose-600 dark:text-rose-400">
                   You need to accept the Privacy Policy before continuing.
                 </p>
               )}
@@ -1636,7 +1622,7 @@ function WelcomeGate({
                 <option value="18plus">18 or older</option>
               </select>
               {ageBand === 'under13' && (
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">Materials and external links are disabled for extra protection.</p>
+                <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">Materials and external links are disabled for extra protection.</p>
               )}
               <button
                 onClick={onNext}
@@ -1696,7 +1682,7 @@ function NewsItem({ icon: Icon, title, text }: { icon: typeof Camera; title: str
       <Icon className="w-4 h-4 text-focus-primary shrink-0 mt-0.5" />
       <div>
         <p className="text-xs font-bold text-slate-800 dark:text-slate-100">{title}</p>
-        <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">{text}</p>
+        <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-slate-500 dark:text-slate-400">{text}</p>
       </div>
     </div>
   );

@@ -54,7 +54,7 @@ export default function SaveCardControl({ card, collections, onUpdateCard, onAdd
         type="button"
         onClick={() => setOpen(true)}
         title={card.saved ? 'Manage where this card is saved' : 'Save this card to study later'}
-        className={`flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-lg transition ${
+        className={`flex items-center gap-1 text-[0.6875rem] font-bold px-2 py-1 rounded-lg transition ${
           card.saved
             ? 'text-focus-primary bg-focus-primary/10'
             : 'text-slate-400 hover:text-focus-primary hover:bg-focus-primary/10'

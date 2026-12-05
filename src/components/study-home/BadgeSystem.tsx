@@ -224,7 +224,7 @@ export function BadgeProgressModal({
       <div className="relative max-w-md mx-auto min-h-screen px-5 pt-6 pb-10">
         <div className="flex items-center justify-between gap-3 mb-5">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Your progress</p>
+            <p className="text-[0.6875rem] font-bold uppercase tracking-widest text-slate-400">Your progress</p>
             <h1 className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">Creator streak</h1>
           </div>
           <button
@@ -240,14 +240,14 @@ export function BadgeProgressModal({
           <div className="khc-foil absolute inset-0" />
           <div className="pointer-events-none absolute -right-10 -top-14 h-48 w-48 rounded-full bg-white/15 blur-2xl" />
           <div className="relative flex items-center gap-4">
-            <div className="relative shrink-0 h-[72px] w-[72px]">
+            <div className="relative shrink-0 h-[4.5rem] w-[4.5rem]">
               <StreakRing progress={progress} size={72} stroke={6} />
               <span className="absolute inset-0 flex items-center justify-center text-xl font-black text-white tabular-nums">
                 {days}
               </span>
             </div>
             <div className="min-w-0 flex-1">
-              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ${currentRarity.chip}`}>
+              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.5625rem] font-bold uppercase tracking-widest ${currentRarity.chip}`}>
                 <currentRarity.icon className="w-2.5 h-2.5" />
                 {currentRarity.label} tier
               </span>
@@ -267,11 +267,11 @@ export function BadgeProgressModal({
         <div className="grid grid-cols-2 gap-2.5 mb-5">
           <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-3">
             <p className="text-lg font-black text-slate-800 dark:text-slate-100 leading-none tabular-nums">{collected}</p>
-            <p className="text-[10px] text-slate-400 mt-1">Badges collected</p>
+            <p className="text-[0.625rem] text-slate-400 mt-1">Badges collected</p>
           </div>
           <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-3">
             <p className="text-lg font-black text-slate-800 dark:text-slate-100 leading-none tabular-nums">{days}</p>
-            <p className="text-[10px] text-slate-400 mt-1">Active days</p>
+            <p className="text-[0.625rem] text-slate-400 mt-1">Active days</p>
           </div>
         </div>
 
@@ -292,7 +292,7 @@ export function BadgeProgressModal({
           ))}
         </div>
 
-        <p className="text-[10px] text-slate-400 mt-5 px-1">
+        <p className="text-[0.625rem] text-slate-400 mt-5 px-1">
           {days} active creation day{days === 1 ? '' : 's'} recorded
           {days >= 20 ? ' — new Prestige cards unlock every 5 days from here.' : '.'}
         </p>
@@ -337,11 +337,11 @@ function BadgeCard({
         </div>
         <div className="min-w-0">
           <p className="text-xs font-bold leading-tight text-slate-400 dark:text-slate-500">{badgeName(day)}</p>
-          <p className="text-[10px] mt-0.5 text-slate-300 dark:text-slate-600">
+          <p className="text-[0.625rem] mt-0.5 text-slate-300 dark:text-slate-600">
             Day {day} · {rarity.label}
           </p>
         </div>
-        <span className={`text-[9px] font-bold uppercase tracking-wide ${isNext ? 'text-focus-primary' : 'text-slate-300 dark:text-slate-600'}`}>
+        <span className={`text-[0.5625rem] font-bold uppercase tracking-wide ${isNext ? 'text-focus-primary' : 'text-slate-300 dark:text-slate-600'}`}>
           {isNext ? 'Up next' : 'Locked'}
         </span>
       </div>
@@ -360,7 +360,7 @@ function BadgeCard({
       </div>
       <div className="relative min-w-0">
         <p className="text-xs font-black leading-tight text-white drop-shadow-sm">{badgeName(day)}</p>
-        <p className="text-[10px] mt-0.5 text-white/75">
+        <p className="text-[0.625rem] mt-0.5 text-white/75">
           Day {day} · {rarity.label}
         </p>
       </div>
@@ -376,7 +376,7 @@ function BadgeCard({
           className="relative mt-0.5 flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-white transition hover:bg-white/30"
         >
           <RotateCcw className="h-3 w-3" />
-          <span className="text-[10px] font-bold">Replay</span>
+          <span className="text-[0.625rem] font-bold">Replay</span>
         </button>
       )}
     </div>
@@ -560,7 +560,7 @@ export function BadgePackReveal({ milestone, onClose }: { milestone: number; onC
               <div className="khb-pack-glow absolute inset-0 rounded-3xl" style={{ boxShadow: `0 0 60px 10px ${rarity.glow}` }} />
               <div className="relative flex h-52 w-40 flex-col items-center justify-center gap-3 rounded-3xl bg-gradient-to-br from-slate-800 to-slate-950 border border-white/10 shadow-2xl transition group-active:scale-95">
                 <Sparkles className="h-8 w-8 text-white/70" />
-                <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">Badge unlocked</p>
+                <p className="text-[0.625rem] font-bold uppercase tracking-widest text-white/50">Badge unlocked</p>
               </div>
             </div>
             <p className="text-xs font-bold text-white/80">Tap to reveal</p>
@@ -600,7 +600,7 @@ export function BadgePackReveal({ milestone, onClose }: { milestone: number; onC
 
             {stage === 'revealed' && (
               <div className="khb-fade-up flex flex-col items-center gap-1.5">
-                <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${rarity.chip}`}>
+                <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-widest ${rarity.chip}`}>
                   {rarity.label} badge
                 </span>
                 <h2 className="text-2xl font-black text-white mt-1">{badgeName(milestone)}</h2>

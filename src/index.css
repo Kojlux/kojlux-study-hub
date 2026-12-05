@@ -80,8 +80,8 @@ html, body {
   z-index: 2;
   bottom: 0;
   display: block;
-  height: clamp(22px, 5vh, 38px);
-  margin-top: clamp(-38px, -5vh, -22px);
+  height: clamp(1.375rem, 5vh, 2.375rem);
+  margin-top: clamp(-2.375rem, -5vh, -1.375rem);
   background: linear-gradient(to bottom, transparent, var(--app-surface, #fff));
   content: '';
   pointer-events: none;
@@ -120,8 +120,8 @@ html, body {
 }
 
 .badge-fire {
-  width: 96px;
-  height: 96px;
+  width: 8vw;
+  height: 8vw;
   margin: -12px auto 8px;
   padding-top: 20px;
   border-radius: 50%;

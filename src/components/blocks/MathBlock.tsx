@@ -19,7 +19,7 @@ export default function MathBlock({
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 space-y-3">
-      <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
+      <p className="text-[0.6875rem] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
         <Sigma className="w-3.5 h-3.5" /> Formulas &amp; Working
       </p>
 

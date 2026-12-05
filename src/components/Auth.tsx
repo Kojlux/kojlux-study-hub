@@ -25,7 +25,7 @@ export default function Auth() {
   };
 
   return (
-    <div style={{ maxWidth: '400px', margin: '50px auto', padding: '20px', border: '1px solid #ccc', borderRadius: '8px', fontFamily: 'sans-serif' }}>
+    <div style={{ maxWidth: '80%', margin: '5% auto', padding: '2%', border: '1px solid #ccc', borderRadius: '8px', fontFamily: 'sans-serif' }}>
       {/* Welcome screen brand header graphic asset */}
 <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
   <img 
@@ -52,7 +52,7 @@ export default function Auth() {
           value={email} 
           onChange={(e) => setEmail(e.target.value)} 
           required 
-          style={{ padding: '10px', fontSize: '16px' }}
+          style={{ padding: '10px', fontSize: '1rem' }}
         />
         <input 
           type="password" 
@@ -60,9 +60,9 @@ export default function Auth() {
           value={password} 
           onChange={(e) => setPassword(e.target.value)} 
           required 
-          style={{ padding: '10px', fontSize: '16px' }}
+          style={{ padding: '10px', fontSize: '1rem' }}
         />
-        <button type="submit" style={{ padding: '10px', backgroundColor: '#0070f3', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '16px' }}>
+        <button type="submit" style={{ padding: '10px', backgroundColor: '#0070f3', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '1rem' }}>
           {isSignUp ? 'Sign Up' : 'Sign In'}
         </button>
       </form>

@@ -89,7 +89,7 @@ export default function ImageLightbox({
               href={sourceUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[11px] font-bold text-white/80 hover:bg-white/20 hover:text-white"
+              className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[0.6875rem] font-bold text-white/80 hover:bg-white/20 hover:text-white"
               title={sourceLabel ? `Open source: ${sourceLabel}` : 'Open image source'}
             >
               <ExternalLink className="w-3.5 h-3.5" /> Source
@@ -104,7 +104,7 @@ export default function ImageLightbox({
           >
             <ZoomOut className="w-4 h-4" />
           </button>
-          <span className="text-[11px] text-white/60 font-bold w-10 text-center tabular-nums">{Math.round(scale * 100)}%</span>
+          <span className="text-[0.6875rem] text-white/60 font-bold w-10 text-center tabular-nums">{Math.round(scale * 100)}%</span>
           <button
             onClick={zoomIn}
             disabled={scale >= 4}
@@ -135,7 +135,7 @@ export default function ImageLightbox({
           className="max-w-full max-h-full object-contain"
         />
       </div>
-      <p className="text-center text-[10px] text-white/40 font-semibold pb-4 shrink-0">
+      <p className="text-center text-[0.625rem] text-white/40 font-semibold pb-4 shrink-0">
         Scroll or use the buttons to zoom {scale > 1 ? '· drag to pan' : ''}
       </p>
     </div>

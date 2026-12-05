@@ -39,8 +39,8 @@
   --kh-spring: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* layout */
-  --kh-nav-w: 240px;
-  --kh-desk-w: 380px;
+  --kh-nav-w: 18%;
+  --kh-desk-w: 28%;
 
   --kh-font: var(--app-font);
 
@@ -60,7 +60,7 @@
 }
 
 .kh-shell[data-collapsed='true'] {
-  --kh-nav-w: 80px;
+  --kh-nav-w: 6%;
 }
 
 .kh-shell *,
@@ -103,7 +103,7 @@
 
 .kh-section-title {
   margin: 0 0 14px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 650;
   letter-spacing: 0;
   color: var(--kh-text);
@@ -117,7 +117,7 @@
   border-radius: 999px;
   background: var(--tone-bg, var(--kh-accent-soft));
   color: var(--tone-fg, var(--kh-accent));
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 650;
   letter-spacing: 0.01em;
   white-space: normal;
@@ -147,7 +147,7 @@
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 40;
-  width: 80px;
+  width: 6vw;
   padding: 20px 14px;
   border-right: 1px solid var(--app-border, #e9ecef);
   background: var(--app-surface, #fff);
@@ -270,7 +270,7 @@
   min-height: 52px;
   height: auto;
   padding: 0 16px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--app-text-muted, #6b7280);
   text-align: left;
 }
@@ -311,7 +311,7 @@
 }
 
 .kh-brand-name {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0;
 }
@@ -319,7 +319,7 @@
 .kh-brand-title {
   margin: 0;
   color: var(--kh-accent);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
   line-height: 1.3;
   text-transform: uppercase;
@@ -381,7 +381,7 @@
   border-radius: 999px;
   background: #e11d48;
   color: #fff;
-  font-size: 9px;
+  font-size: 0.5625rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -408,7 +408,7 @@
   border-radius: var(--kh-radius-sm);
   background: transparent;
   color: var(--kh-text-muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   text-align: left;
   white-space: normal;
@@ -476,7 +476,7 @@
   display: flex;
   flex-direction: column;
   gap: 36px;
-  max-width: 880px;
+  max-width: 90%;
   margin: 0 auto;
   padding: 32px 36px 56px;
 }
@@ -496,7 +496,7 @@
 
 .kh-greeting {
   margin: 0;
-  font-size: clamp(22px, 2.4vw, 28px);
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
   font-weight: 650;
   line-height: 1.15;
   letter-spacing: 0;
@@ -508,7 +508,7 @@
 
 .kh-header-meta {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--kh-text-muted);
 }
 
@@ -555,7 +555,7 @@
 
 .kh-streak-count {
   position: relative;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--app-text, var(--kh-text));
@@ -573,7 +573,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12.5px;
+  font-size: 0.7813rem;
   font-weight: 650;
   color: var(--app-text, var(--kh-text));
 }
@@ -583,7 +583,7 @@
 }
 
 .kh-streak-sub {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--app-text-muted, var(--kh-text-muted));
 }
 
@@ -639,7 +639,7 @@
   flex: 0 0 auto;
   padding: 4px 0;
   color: var(--kh-text-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -671,13 +671,13 @@
 }
 
 .kh-tool-label {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
   letter-spacing: 0;
 }
 
 .kh-tool-hint {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.35;
   color: var(--kh-text-muted);
 }
@@ -752,7 +752,7 @@
 
 .kh-activity-title {
   overflow: hidden;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 550;
   line-height: 1.3;
   text-overflow: ellipsis;
@@ -760,13 +760,13 @@
 }
 
 .kh-activity-type {
-  font-size: 11.5px;
+  font-size: 0.7188rem;
   line-height: 1.3;
   color: var(--kh-text-muted);
 }
 
 .kh-activity-time {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   color: var(--kh-text-muted);
   white-space: nowrap;
@@ -793,7 +793,7 @@
 .kh-empty p {
   max-width: 240px;
   margin: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--kh-text-muted);
 }
 
@@ -811,7 +811,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 650;
   color: var(--kh-accent);
   cursor: pointer;
@@ -843,14 +843,14 @@
 
 .kh-desk-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 650;
   letter-spacing: 0;
 }
 
 .kh-desk-caption {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--kh-text-muted);
 }
 
@@ -873,7 +873,7 @@
   border-radius: 12px 12px 0 0;
   background: var(--kh-folder-tab);
   color: var(--kh-accent);
-  font-size: 11.5px;
+  font-size: 0.7188rem;
   font-weight: 650;
   letter-spacing: 0.01em;
 }
@@ -887,7 +887,7 @@
   border-radius: 999px;
   background: var(--kh-accent);
   color: #fff;
-  font-size: 10.5px;
+  font-size: 0.6563rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -904,7 +904,7 @@
   margin: 0;
   padding: 24px 8px;
   text-align: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--kh-text-muted);
 }
 
@@ -969,7 +969,7 @@
 
 .kh-fc-side,
 .kh-fc-hint {
-  font-size: 10.5px;
+  font-size: 0.6563rem;
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -980,7 +980,7 @@
   font-weight: 550;
   letter-spacing: 0.04em;
   text-transform: none;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 /* Front and back occupy the same grid cell and cross-fade. */
@@ -992,7 +992,7 @@
 
 .kh-fc-face {
   grid-area: 1 / 1;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 650;
   line-height: 1.4;
   letter-spacing: 0;
@@ -1003,7 +1003,7 @@
 }
 
 .kh-fc-face--back {
-  font-size: 14.5px;
+  font-size: 0.9063rem;
   font-weight: 500;
   line-height: 1.5;
   color: var(--kh-text-muted);
@@ -1045,7 +1045,7 @@
   border-radius: var(--kh-radius-sm);
   background: var(--kh-accent);
   color: #fff;
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 650;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(79, 70, 229, 0.3), 0 6px 14px rgba(79, 70, 229, 0.22);
@@ -1226,14 +1226,14 @@
 
 .kh-collection-name {
   min-width: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
 
 .kh-collection-meta {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   color: var(--kh-text-muted);
 }
@@ -1282,7 +1282,7 @@
 
 @media (min-width: 1024px) {
   .kh-global-sidebar {
-    width: 240px;
+    width: 18vw;
   }
 
   .kh-global-sidebar .kh-brand {
@@ -1469,7 +1469,7 @@
     gap: 3px;
     height: 50px;
     padding: 0 4px;
-    font-size: 10.5px;
+    font-size: 0.6563rem;
   }
 
   .kh-nav-item[aria-current='page']::before {
@@ -1526,7 +1526,7 @@
   .kh-greeting {
     grid-row: 2;
     grid-column: 1 / -1;
-    font-size: 24px;
+    font-size: 1.5rem;
   }
 
   .kh-header-meta {
@@ -1648,7 +1648,7 @@
 }
 
 .kh-coach-title {
-  font-size: 12.5px;
+  font-size: 0.7813rem;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: 0;
@@ -1656,7 +1656,7 @@
 }
 
 .kh-coach-body {
-  font-size: 11.5px;
+  font-size: 0.7188rem;
   line-height: 1.35;
   color: var(--app-text-muted, #6b7280);
 }

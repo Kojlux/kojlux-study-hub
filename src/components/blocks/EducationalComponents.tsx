@@ -20,7 +20,7 @@ import {
 import { BlockMath, MathText } from './Latex';
 
 const cardClass = 'rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900';
-const eyebrowClass = 'mb-2 text-[10px] font-bold uppercase tracking-widest text-focus-primary';
+const eyebrowClass = 'mb-2 text-[0.625rem] font-bold uppercase tracking-widest text-focus-primary';
 
 export default function EducationalComponents({ components }: { components: EducationalComponent[] }) {
   if (!components.length) return null;
@@ -281,7 +281,7 @@ function DiagnosticCard({ block }: { block: DiagnosticQuestionLoopBlock }) {
   return (
     <section className={cardClass}>
       <p className={eyebrowClass}>Check your understanding</p>
-      <p className="mb-1 text-[10px] text-slate-500">Connected to: {block.contextAnchorId}</p>
+      <p className="mb-1 text-[0.625rem] text-slate-500">Connected to: {block.contextAnchorId}</p>
       <MathText text={block.probingPrompt} className="block font-semibold" />
       {block.questionType === 'MULTIPLE_CHOICE' ? (
         <div className="mt-3 space-y-2">
@@ -421,7 +421,7 @@ function CodeCard({ block }: { block: CodingSandboxBlock }) {
     <pre className="overflow-x-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-100"><code>{block.initialCode}</code></pre>
     <p className="mt-2 text-xs"><strong>Expected output:</strong> <MathText text={block.expectedOutput} /></p>
     {block.testCases.map((test, index) => <p className="mt-1 text-xs" key={index}>Test: <MathText text={test.input} /> → <MathText text={test.output} /></p>)}
-    <p className="mt-2 text-[10px] text-slate-500">Code is shown for study; it is not executed.</p>
+    <p className="mt-2 text-[0.625rem] text-slate-500">Code is shown for study; it is not executed.</p>
   </section>;
 }
 
@@ -440,7 +440,7 @@ function FlashcardsCard({ block }: { block: FlashcardDeckBlock }) {
     <div className="grid gap-2 sm:grid-cols-2">{block.cards.map((card, index) => (
       <button key={index} className="min-h-24 rounded-xl bg-focus-primary/5 p-3 text-left text-sm"
         onClick={() => setFlipped((current) => ({ ...current, [index]: !current[index] }))}>
-        <span className="block text-[10px] font-bold uppercase text-focus-primary">{flipped[index] ? 'Answer' : 'Question'}</span>
+        <span className="block text-[0.625rem] font-bold uppercase text-focus-primary">{flipped[index] ? 'Answer' : 'Question'}</span>
         <MathText text={flipped[index] ? card.back : card.front} className="block" />
         {!flipped[index] && card.hint && <MathText text={`Hint: ${card.hint}`} className="mt-1 block text-xs text-slate-500" />}
       </button>

@@ -760,7 +760,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
     return (
       <div className={`${WRAP} space-y-6`}>
         <div className="rounded-2xl bg-focus-primary text-white p-6 sm:p-8 shadow-lg shadow-focus-primary/25">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white">Score</p>
+          <p className="text-[0.625rem] font-bold uppercase tracking-[0.2em] text-white">Score</p>
           <p className="text-6xl font-black tracking-tighter mt-2 tabular-nums">{evaluation.score}/{evaluation.totalQuestions}</p>
           <MathText text={evaluation.overallFeedback ?? ''} className="mt-4 block text-sm text-white leading-relaxed" />
         </div>
@@ -844,10 +844,10 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
         {/* Progress */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[10px] font-bold tracking-[0.2em] text-slate-900 dark:text-slate-400 uppercase tabular-nums">
+            <span className="text-[0.625rem] font-bold tracking-[0.2em] text-slate-900 dark:text-slate-400 uppercase tabular-nums">
               Question {currentQ + 1} of {total}
             </span>
-            <span className="text-[10px] font-medium text-slate-400">Your progress is saved automatically</span>
+            <span className="text-[0.625rem] font-medium text-slate-400">Your progress is saved automatically</span>
           </div>
           <div className="flex gap-1">
             {quizData.questions.map((_, i) => (
@@ -868,7 +868,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
         </div>
 
         {/* Current question only */}
-        <div className="rounded-2xl bg-focus-primary/5 p-5 sm:p-6 min-h-[220px] flex flex-col">
+        <div className="rounded-2xl bg-focus-primary/5 p-5 sm:p-6 min-h-[55vh] flex flex-col">
           {q.visual && <EducationalComponents components={[q.visual]} />}
           <MathText text={`${currentQ + 1}. ${q.question}`} className="mb-5 block text-base font-bold leading-snug text-slate-900 dark:text-slate-400" />
           {q.parts?.length ? (
@@ -1041,7 +1041,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
                 {file.kind === 'pdf' && (
                   <div className="flex items-center justify-center gap-2 text-slate-900 dark:text-slate-400">
                     <FileText className="w-6 h-6 shrink-0" />
-                    <span className="text-xs font-bold truncate max-w-[220px]">{file.name}</span>
+                    <span className="text-xs font-bold truncate max-w-[85%]">{file.name}</span>
                   </div>
                 )}
                 {file.kind === 'video' && (

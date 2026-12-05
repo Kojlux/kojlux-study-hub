@@ -18,7 +18,7 @@ export default function PassageCard({ passage, passageType }: { passage?: string
 
   return (
     <div className="bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/60 rounded-2xl overflow-hidden">
-      <p className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wide px-4 pt-4 pb-1.5">
+      <p className="text-[0.625rem] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wide px-4 pt-4 pb-1.5">
         {label}
       </p>
       <div className="max-h-64 overflow-y-auto px-4 pb-4">

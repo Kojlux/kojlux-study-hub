@@ -43,7 +43,7 @@ export default function ShareCardButton({ card }: { card: RecallCard }) {
       onClick={share}
       disabled={busy}
       title="Share this flashcard via a link"
-      className="flex items-center gap-1 text-[11px] font-bold text-slate-400 hover:text-focus-primary transition disabled:opacity-50"
+      className="flex items-center gap-1 text-[0.6875rem] font-bold text-slate-400 hover:text-focus-primary transition disabled:opacity-50"
     >
       {busy ? <Skeleton className="h-3.5 w-3.5 rounded-full" /> : <Share2 className="w-3.5 h-3.5" />} Share
     </button>

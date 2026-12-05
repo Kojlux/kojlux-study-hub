@@ -356,7 +356,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
                     {file.kind === 'pdf' && (
                       <div className="flex items-center justify-center gap-2 text-slate-900 dark:text-slate-400">
                         <FileText className="w-6 h-6 shrink-0" />
-                        <span className="text-xs font-bold truncate max-w-[220px]">{file.name}</span>
+                        <span className="text-xs font-bold truncate max-w-[85%]">{file.name}</span>
                       </div>
                     )}
                     {file.kind === 'video' && (
@@ -457,23 +457,23 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
           )}
           </div>
 
-          {/* Dynamic Forms: passage, formulas/solution steps, process flow,
-              timeline, tables, and images — whichever are present. */}
-          <SubjectContentBlocks data={summaryData} />
-          <EducationalComponents components={summaryData.dynamicComponents ?? []} />
-
           <div className="space-y-3">
             <section className={ui.tile}>
               <span className={ui.eyebrow}>Overview</span>
               <MathText text={summaryData.overview} className="block text-sm text-slate-900 dark:text-slate-400 leading-relaxed" />
             </section>
 
+            {/* Dynamic Forms: passage, formulas/solution steps, process flow,
+                timeline, tables, and images — whichever are present. */}
+            <SubjectContentBlocks data={summaryData} />
+            <EducationalComponents components={summaryData.dynamicComponents ?? []} />
+
             {summaryData.diagramNodes && summaryData.diagramNodes.length > 0 && (
               <section className={ui.tile}>
                 <span className={ui.eyebrow}>Diagram parts to know</span>
                 <div className="flex flex-wrap gap-2">
                   {summaryData.diagramNodes.map((n, i) => (
-                    <span key={i} className="inline-flex items-center h-8 px-3 rounded-lg bg-focus-primary/10 text-focus-primary text-[10px] font-bold uppercase tracking-[0.15em]">
+                    <span key={i} className="inline-flex items-center h-8 px-3 rounded-lg bg-focus-primary/10 text-focus-primary text-[0.625rem] font-bold uppercase tracking-[0.15em]">
                       <MathText text={n.label} />
                     </span>
                   ))}
@@ -501,12 +501,12 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
             {summaryData.dataset && summaryData.dataset.series.length > 0 && (
               <section className={`${ui.tile} overflow-x-auto`}>
                 <span className={ui.eyebrow}>Data</span>
-                <table className="text-xs w-full min-w-[280px] border-collapse text-slate-900 dark:text-slate-400">
+                <table className="text-xs w-full min-w-[70%] border-collapse text-slate-900 dark:text-slate-400">
                   <thead>
                     <tr>
                       <th className="border-b border-focus-primary/15 px-3 py-2"> </th>
                       {summaryData.dataset.labels.map((l, i) => (
-                        <th key={i} className="border-b border-focus-primary/15 px-3 py-2 text-left text-[10px] font-bold uppercase tracking-[0.15em]"><MathText text={l} /></th>
+                        <th key={i} className="border-b border-focus-primary/15 px-3 py-2 text-left text-[0.625rem] font-bold uppercase tracking-[0.15em]"><MathText text={l} /></th>
                       ))}
                     </tr>
                   </thead>
@@ -569,7 +569,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
                 </span>
               </span>
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-focus-primary shrink-0">Create quiz</span>
+            <span className="text-[0.625rem] font-bold uppercase tracking-[0.2em] text-focus-primary shrink-0">Create quiz</span>
           </button>
         </div>
       )}

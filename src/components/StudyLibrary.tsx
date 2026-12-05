@@ -103,7 +103,7 @@ export default function StudyLibrary({
 function EmptyPanel({ text }: { text: string }) {
   return (
     <div className="text-center py-6 px-4 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
-      <p className="text-[11px] text-slate-400 leading-relaxed">{text}</p>
+      <p className="text-[0.6875rem] text-slate-400 leading-relaxed">{text}</p>
     </div>
   );
 }
@@ -168,13 +168,13 @@ function RecentsPanel({
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] text-slate-400 leading-relaxed">
+        <p className="text-[0.625rem] text-slate-400 leading-relaxed">
           {selectMode
             ? `${selectedIds.size} selected`
             : 'Long-press an item to select a few and turn them into flashcards together.'}
         </p>
         {selectMode && (
-          <button onClick={clearSelection} className="text-[11px] font-bold text-slate-400 shrink-0">
+          <button onClick={clearSelection} className="text-[0.6875rem] font-bold text-slate-400 shrink-0">
             Cancel
           </button>
         )}
@@ -208,7 +208,7 @@ function RecentsPanel({
               )}
               <span className="flex-1 min-w-0">
                 <span className="block text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{item.title}</span>
-                <span className="block text-[10px] text-slate-400 uppercase tracking-wide mt-0.5">{item.type}</span>
+                <span className="block text-[0.625rem] text-slate-400 uppercase tracking-wide mt-0.5">{item.type}</span>
               </span>
             </button>
           );
@@ -217,7 +217,7 @@ function RecentsPanel({
       {selectMode && selectedIds.size > 0 && (
         <div className="flex items-center gap-2.5">
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Cards</span>
+            <span className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-wide">Cards</span>
             <input
               type="number"
               inputMode="numeric"
@@ -384,7 +384,7 @@ function SavedPanel({
             className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-3 space-y-2.5"
           >
             <div>
-              <p className="text-[10px] font-bold text-focus-primary uppercase tracking-wide mb-1">
+              <p className="text-[0.625rem] font-bold text-focus-primary uppercase tracking-wide mb-1">
                 {collectionName(c.collectionId)}
               </p>
               <MathText text={c.prompt} className="line-clamp-2 text-xs font-semibold text-slate-700 dark:text-slate-200" />
@@ -395,7 +395,7 @@ function SavedPanel({
                 onClick={() => setReviewPrompt({ cards: [c], label: c.sourceTitle, editCardOnDecline: c })}
                 title="View and edit this flashcard"
                 aria-label="View and edit this flashcard"
-                className="w-full flex items-center justify-center py-2 rounded-lg bg-focus-primary/10 text-focus-primary text-[11px] font-bold"
+                className="w-full flex items-center justify-center py-2 rounded-lg bg-focus-primary/10 text-focus-primary text-[0.6875rem] font-bold"
               >
                 <Eye className="w-4 h-4" />
               </button>
@@ -463,7 +463,7 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
       type="button"
       onClick={onClick}
       title={`Filter to ${label}`}
-      className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition ${
+      className={`px-2.5 py-1.5 rounded-full text-[0.6875rem] font-bold border transition ${
         active
           ? 'bg-focus-primary text-white border-focus-primary'
           : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
@@ -581,12 +581,12 @@ function StudyCardModal({ card, onClose }: { card: RecallCard; onClose: () => vo
           </button>
         )}
         <div>
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Question</p>
+          <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Question</p>
           <MathText text={card.prompt} className="block text-sm font-bold text-slate-800 dark:text-slate-100 leading-relaxed" />
         </div>
         {revealed && (
           <div className="bg-focus-sage/10 border border-focus-sage/25 rounded-xl p-3">
-            <p className="text-[10px] font-bold text-focus-sage-dark uppercase tracking-wide mb-1">Answer</p>
+            <p className="text-[0.625rem] font-bold text-focus-sage-dark uppercase tracking-wide mb-1">Answer</p>
             <MathText text={card.answer} className="block text-xs text-slate-700 dark:text-slate-200" />
           </div>
         )}
@@ -658,7 +658,7 @@ function EditCardModal({
     <Modal onClose={onClose} title="Edit flashcard">
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Front</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Front</label>
           <textarea
             value={front}
             onChange={(e) => setFront(e.target.value)}
@@ -668,7 +668,7 @@ function EditCardModal({
           />
         </div>
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Back</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Back</label>
           <textarea
             value={back}
             onChange={(e) => setBack(e.target.value)}
@@ -677,7 +677,7 @@ function EditCardModal({
           />
         </div>
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Label</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Label</label>
           <input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
@@ -685,7 +685,7 @@ function EditCardModal({
           />
         </div>
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Collection</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Collection</label>
           {collections.length > 0 && (
             <select
               value={newCollectionName ? '' : collectionId}

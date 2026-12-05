@@ -42,7 +42,7 @@ export default function SharedCollectionViewer({ collectionId, onAdd, onDismiss 
     <div className="fixed inset-0 z-[180] bg-focus-bg dark:bg-slate-950 overflow-y-auto">
       <div className="max-w-md mx-auto min-h-screen p-5">
         <div className="flex items-center justify-between mb-5">
-          <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
+          <span className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-slate-500 uppercase tracking-wide">
             <Link2 className="w-3.5 h-3.5 text-focus-primary" /> Shared collection
           </span>
           <button onClick={onDismiss} aria-label="Close" title="Close">
