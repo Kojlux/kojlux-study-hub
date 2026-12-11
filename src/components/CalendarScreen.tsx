@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { ExamEvent, HistoryItem } from '../types';
 import { parseDateOnly, formatDateOnly, daysUntil, makeExamEvent } from '../lib/examReminders';
+import { useLanguage } from '../context/LanguageContext';
 
 // Visual "category" tags a student can pick per exam — decoupled from the
 // free-text Subject field, so color stays a quick at-a-glance signal on the
@@ -26,8 +27,6 @@ export const EXAM_COLORS: { key: string; dot: string; ring: string; bg: string }
 export function examColor(colorKey: string) {
   return EXAM_COLORS.find((c) => c.key === colorKey) ?? EXAM_COLORS[0];
 }
-
-const WEEKDAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 // Always 42 cells (6 full weeks) so the grid height never jumps between
 // months — some months only need 5 rows, but a stable layout beats a page
@@ -66,6 +65,7 @@ interface Props {
 }
 
 export default function CalendarScreen({ exams, history, onAddExam, onUpdateExam, onDeleteExam, initialDate }: Props) {
+  const { language, t } = useLanguage();
   const today = useMemo(() => new Date(), []);
   const [viewDate, setViewDate] = useState(() => (initialDate ? parseDateOnly(initialDate) : today));
   const [selectedDate, setSelectedDate] = useState<string>(() => initialDate || formatDateOnly(today));
@@ -83,7 +83,10 @@ export default function CalendarScreen({ exams, history, onAddExam, onUpdateExam
 
   const gridDays = useMemo(() => buildMonthGrid(viewDate), [viewDate]);
   const todayStr = formatDateOnly(today);
-  const monthLabel = viewDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const monthLabel = viewDate.toLocaleDateString(language, { month: 'long', year: 'numeric' });
+  const weekdayLabels = Array.from({ length: 7 }, (_, index) =>
+    new Date(2024, 0, 7 + index).toLocaleDateString(language, { weekday: 'narrow' })
+  );
   const selectedExams = examsByDate.get(selectedDate) ?? [];
 
   const goToMonth = (delta: number) => setViewDate((d) => new Date(d.getFullYear(), d.getMonth() + delta, 1));
@@ -100,7 +103,7 @@ export default function CalendarScreen({ exams, history, onAddExam, onUpdateExam
         <button
           onClick={() => goToMonth(-1)}
           className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center"
-          aria-label="Previous month"
+          aria-label={t('Previous month')}
         >
           <ChevronLeft className="w-4 h-4 text-slate-500 dark:text-slate-400" />
         </button>
@@ -113,7 +116,7 @@ export default function CalendarScreen({ exams, history, onAddExam, onUpdateExam
         <button
           onClick={() => goToMonth(1)}
           className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center"
-          aria-label="Next month"
+          aria-label={t('Next month')}
         >
           <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400" />
         </button>
@@ -121,7 +124,7 @@ export default function CalendarScreen({ exams, history, onAddExam, onUpdateExam
 
       <div>
         <div className="grid grid-cols-7 mb-1.5">
-          {WEEKDAY_LABELS.map((w, i) => (
+          {weekdayLabels.map((w, i) => (
             <p key={i} className="text-center text-[0.625rem] font-bold text-slate-400 uppercase">
               {w}
             </p>
@@ -168,21 +171,21 @@ export default function CalendarScreen({ exams, history, onAddExam, onUpdateExam
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
           <p className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">
-            {parseDateOnly(selectedDate).toLocaleDateString(undefined, {
+            {parseDateOnly(selectedDate).toLocaleDateString(language, {
               weekday: 'long',
               month: 'long',
               day: 'numeric',
             })}
           </p>
           <button onClick={() => setSheetExam('new')} className="flex items-center gap-1 text-[0.6875rem] font-bold text-focus-primary">
-            <Plus className="w-3.5 h-3.5" /> Add Exam
+            <Plus className="w-3.5 h-3.5" /> {t('Add Exam')}
           </button>
         </div>
 
         {selectedExams.length === 0 ? (
           <div className="bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-5 text-center">
             <CalendarDays className="w-5 h-5 text-slate-300 dark:text-slate-700 mx-auto mb-1.5" />
-            <p className="text-[0.6875rem] text-slate-400">No exams on this day yet.</p>
+            <p className="text-[0.6875rem] text-slate-400">{t('No exams on this day yet.')}</p>
           </div>
         ) : (
           selectedExams.map((exam) => {
@@ -250,6 +253,7 @@ export function ExamSheet({
   onSave: (exam: ExamEvent) => void;
   onDelete?: () => void;
 }) {
+  const { t } = useLanguage();
   const [title, setTitle] = useState(exam?.title ?? '');
   const [date, setDate] = useState(exam?.date ?? defaultDate);
   const [subject, setSubject] = useState(exam?.subject ?? '');
@@ -303,44 +307,44 @@ export function ExamSheet({
           <button onClick={onClose} className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
             <X className="w-4 h-4 text-slate-500 dark:text-slate-400" />
           </button>
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-wide">{exam ? 'Edit Exam' : 'New Exam'}</p>
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wide">{exam ? t('Edit Exam') : t('New Exam')}</p>
           <div className="w-9" />
         </div>
 
         <div className="space-y-5 flex-1">
           <div>
-            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Title</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Title')}</label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Math Midterm"
+              placeholder={t('Math Midterm')}
               className="mt-1.5 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none focus:border-focus-primary"
             />
           </div>
 
           <div>
-            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Date</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Date')}</label>
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
               className="mt-1.5 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none focus:border-focus-primary"
             />
-            <p className="text-[0.625rem] text-slate-400 mt-1">We'll remind you to study the evening before.</p>
+            <p className="text-[0.625rem] text-slate-400 mt-1">{t("We'll remind you to study the evening before.")}</p>
           </div>
 
           <div>
-            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Subject (optional)</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Subject (optional)')}</label>
             <input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Algebra II"
+              placeholder={t('Algebra II')}
               className="mt-1.5 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none focus:border-focus-primary"
             />
           </div>
 
           <div>
-            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Color tag</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Color tag')}</label>
             <div className="flex gap-2.5 mt-1.5">
               {EXAM_COLORS.map((c) => (
                 <button
@@ -355,13 +359,13 @@ export function ExamSheet({
 
           {linkable.length > 0 && (
             <div>
-              <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Link study material (optional)</label>
+              <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Link study material (optional)')}</label>
               <select
                 value={linkedHistoryId}
                 onChange={(e) => setLinkedHistoryId(e.target.value)}
                 className="mt-1.5 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none focus:border-focus-primary"
               >
-                <option value="">None</option>
+                <option value="">{t('None')}</option>
                 {linkable.map((h) => (
                   <option key={h.id} value={h.id}>
                     {h.type === 'quiz' ? '📝 ' : '📄 '}
@@ -373,11 +377,11 @@ export function ExamSheet({
           )}
 
           <div>
-            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Notes (optional)</label>
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Notes (optional)')}</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Chapters 4–6, bring a calculator"
+              placeholder={t('Chapters 4–6, bring a calculator')}
               rows={3}
               className="mt-1.5 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-3 text-sm text-slate-700 dark:text-slate-200 outline-none focus:border-focus-primary resize-none"
             />
@@ -387,16 +391,16 @@ export function ExamSheet({
         <div className="pt-5 space-y-2.5">
           {confirmingDelete ? (
             <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 rounded-2xl p-4 space-y-3">
-              <p className="text-xs font-bold text-rose-700 dark:text-rose-400 text-center">Delete this exam? This can't be undone.</p>
+              <p className="text-xs font-bold text-rose-700 dark:text-rose-400 text-center">{t("Delete this exam? This can't be undone.")}</p>
               <div className="flex gap-2.5">
                 <button
                   onClick={() => setConfirmingDelete(false)}
                   className="flex-1 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300"
                 >
-                  Cancel
+                  {t('Cancel')}
                 </button>
                 <button onClick={onDelete} className="flex-1 py-2.5 rounded-xl bg-rose-600 text-xs font-bold text-white">
-                  Delete
+                  {t('Delete')}
                 </button>
               </div>
             </div>
@@ -407,14 +411,14 @@ export function ExamSheet({
                 disabled={!canSave}
                 className="w-full py-3.5 rounded-2xl bg-focus-primary text-white text-sm font-bold disabled:opacity-40 transition"
               >
-                Save Exam
+                {t('Save Exam')}
               </button>
               {onDelete && (
                 <button
                   onClick={() => setConfirmingDelete(true)}
                   className="w-full flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-rose-500"
                 >
-                  <Trash2 className="w-3.5 h-3.5" /> Delete Exam
+                  <Trash2 className="w-3.5 h-3.5" /> {t('Delete Exam')}
                 </button>
               )}
             </>

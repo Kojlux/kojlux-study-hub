@@ -13,6 +13,7 @@ import ShareCardButton from './ShareCardButton';
 import StudyLibrary from './StudyLibrary';
 import ImageLightbox from './ImageLightbox';
 import { MathText } from './blocks/Latex';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Props {
   cards: RecallCard[];
@@ -67,6 +68,7 @@ function ReviewQueueInner({
   onCollectionRequestHandled,
 }: Props) {
   const { showToast } = useToast();
+  const { t } = useLanguage();
   const dueCards = useMemo(() => cards.filter(isDue), [cards]);
   // Hybrid timing: a brand-new card (never rated) is studyable right away,
   // even though the 1-hour rule says it isn't "due" yet. Rating it starts its
@@ -261,7 +263,7 @@ function ReviewQueueInner({
       requestedCount={coachCount}
       onComplete={(newCards) => {
         onAddRecallCards(newCards);
-        showToast(`${newCards.length} flashcard${newCards.length === 1 ? '' : 's'} added`);
+        showToast(newCards.length === 1 ? t('Flashcard added') : t('{{count}} flashcards added', { count: newCards.length }));
       }}
       onError={onError}
       onDismiss={dismissCoachRun}
@@ -272,7 +274,7 @@ function ReviewQueueInner({
     <>
       <div className="flex items-center justify-between gap-2 sm:gap-3">
         <h2 className="text-sm font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
-          {focusMode ? 'Flashcard review' : 'Review your flashcards'}
+          {focusMode ? t('Flashcard review') : t('Review your flashcards')}
         </h2>
         {!focusMode && (
           <button
@@ -293,8 +295,8 @@ function ReviewQueueInner({
             className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-focus-primary px-3 py-2 text-xs font-bold text-white transition active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:px-4 sm:py-2.5"
           >
             <Brain className="h-3.5 w-3.5" />
-            <span className="sm:hidden">Start</span>
-            <span className="hidden sm:inline">Start review</span>
+            <span className="sm:hidden">{t('Start')}</span>
+            <span className="hidden sm:inline">{t('Start review')}</span>
           </button>
         )}
       </div>
@@ -303,14 +305,14 @@ function ReviewQueueInner({
           <div className="flex items-end justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-5">
             <div>
               <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Build your session</p>
-              <p className="mt-0.5 text-[0.6875rem] text-slate-400">Choose topics and set their order</p>
+              <p className="mt-0.5 text-[0.6875rem] text-slate-400">{t('Choose topics and set their order')}</p>
             </div>
             <button
               type="button"
               onClick={() => setSelectedSources(selectedSources?.size === sourceIds.length ? new Set() : null)}
               className="shrink-0 text-[0.6875rem] font-bold text-focus-primary"
             >
-              {selectedSources?.size === sourceIds.length ? 'Clear all' : 'Select all'}
+              {selectedSources?.size === sourceIds.length ? t('Clear all') : t('Select all')}
             </button>
           </div>
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -324,7 +326,7 @@ function ReviewQueueInner({
                   <button
                     type="button"
                     aria-pressed={selected}
-                    aria-label={`${selected ? 'Remove' : 'Add'} ${source} ${selected ? 'from' : 'to'} the review session`}
+                    aria-label={t(selected ? 'Remove {{source}} from the review session' : 'Add {{source}} to the review session', { source })}
                     onClick={() => setSelectedSources((previous) => {
                       const next = new Set(previous ?? sourceIds);
                       if (next.has(source)) next.delete(source);
@@ -386,10 +388,10 @@ function ReviewQueueInner({
         {!focusMode && sessionControl}
         {focusMode && (
           <div className="w-full rounded-3xl border border-slate-200/80 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-base font-black text-slate-900 dark:text-white">All caught up</h2>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">There are no flashcards to review right now.</p>
+            <h2 className="text-base font-black text-slate-900 dark:text-white">{t('All caught up')}</h2>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('There are no flashcards to review right now.')}</p>
             <button type="button" onClick={() => onFocusModeChange(false)} className="mt-5 rounded-xl bg-focus-primary px-4 py-2.5 text-sm font-bold text-white">
-              Exit review
+              {t('Exit review')}
             </button>
           </div>
         )}
@@ -401,7 +403,7 @@ function ReviewQueueInner({
               </div>
               <h2 className="text-base font-black text-slate-900 dark:text-white">All caught up</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-[85%]">
-                Nothing due right now. New cards appear here automatically from your quizzes and summaries — come back later for spaced review.
+                {t('Nothing due right now. New cards appear here automatically from your quizzes and summaries — come back later for spaced review.')}
               </p>
             </div>
             <ManualFlashcardSection onAdd={onAddRecallCards} collections={collections} onAddCollection={onAddCollection} />
@@ -420,8 +422,8 @@ function ReviewQueueInner({
           <PartyPopper className="h-7 w-7 text-focus-sage-dark" />
         </div>
         <div>
-          <h2 className="text-base font-black text-slate-900 dark:text-white">Session complete</h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">You finished the selected topics.</p>
+          <h2 className="text-base font-black text-slate-900 dark:text-white">{t('Session complete')}</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('You finished the selected topics.')}</p>
         </div>
         <button
           type="button"
@@ -432,7 +434,7 @@ function ReviewQueueInner({
           }}
           className="rounded-xl bg-focus-primary px-4 py-2.5 text-sm font-bold text-white"
         >
-          Back to Review
+          {t('Back to Review')}
         </button>
       </div>
     );
@@ -473,7 +475,7 @@ function ReviewQueueInner({
               title="Cards scheduled for review today, based on spaced repetition"
             >
               <Brain className="w-3.5 h-3.5 text-focus-primary" />
-              {dueCards.length} due{newCards.length > 0 ? ` · ${newCards.length} new ready to study` : ''}
+              {t('{{count}} due', { count: dueCards.length })}{newCards.length > 0 ? ` · ${t('{{count}} new ready to study', { count: newCards.length })}` : ''}
             </span>
             <span className="text-[0.6875rem] text-slate-400">{current.sourceTitle}</span>
           </>
@@ -532,14 +534,14 @@ function ReviewQueueInner({
             {/* Only this part scrolls — long prompts never push Skip/Flip
                 Card out of reach the way they used to. */}
             <div className="flex-1 overflow-y-auto p-6 pb-3">
-              <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-2">Question</p>
+              <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-2">{t('Question')}</p>
               {cardImage && (
                 <button
                   type="button"
                   onClick={() => setLightboxSrc(cardImage)}
                   className="relative mx-auto mb-3 block group"
-                  aria-label="View image full screen"
-                  title="View image full screen"
+                  aria-label={t('View image full screen')}
+                  title={t('View image full screen')}
                 >
                   <img src={cardImage} className="max-h-28 w-auto mx-auto rounded-lg object-contain border border-slate-100 dark:border-slate-800" />
                   <span className="absolute inset-0 rounded-lg bg-slate-900/0 group-hover:bg-slate-900/20 group-active:bg-slate-900/30 transition flex items-center justify-center">
@@ -553,8 +555,8 @@ function ReviewQueueInner({
                 onChange={(e) => setExplanation(e.target.value)}
                 readOnly={!focusMode}
                 tabIndex={focusMode ? 0 : -1}
-                placeholder="Explain it in your own words first — this is what actually builds recall."
-                title="Writing your own explanation before flipping is what makes recall stick"
+                placeholder={t('Explain it in your own words first — this is what actually builds recall.')}
+                title={t('Writing your own explanation before flipping is what makes recall stick')}
                 rows={4}
                 className="w-full mt-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-focus-primary resize-none"
               />
@@ -566,16 +568,16 @@ function ReviewQueueInner({
                 onClick={skip}
                 disabled={sessionQueue.length < 2}
                 className="py-3 px-4 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 disabled:opacity-40"
-                title="Come back to this card later — it won't be marked as reviewed"
+                title={t("Come back to this card later — it won't be marked as reviewed")}
               >
-                <SkipForward className="w-4 h-4" /> Skip
+                <SkipForward className="w-4 h-4" /> {t('Skip')}
               </button>
               <button
                 onClick={reveal}
                 className="flex-1 py-3 bg-focus-primary text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2"
-                title="See the target answer"
+                title={t('See the target answer')}
               >
-                <RotateCw className="w-4 h-4" /> Flip Card
+                <RotateCw className="w-4 h-4" /> {t('Flip Card')}
               </button>
               {focusMode && (
                 <button
@@ -598,7 +600,7 @@ function ReviewQueueInner({
                 actually advance to the next card, so they can't be allowed
                 to end up out of reach on a long answer or short screen. */}
             <div className="flex-1 overflow-y-auto p-6 pb-3">
-              <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-2">Answer</p>
+              <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-2">{t('Answer')}</p>
               {cardImage && (
                 <button
                   type="button"
@@ -658,7 +660,7 @@ function ReviewQueueInner({
               ) : (
                 <>
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">How well did you recall it?</p>
+                    <p className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('How well did you recall it?')}</p>
                     <div className="flex items-center gap-3">
                       <ShareCardButton card={current} />
                       <SaveCardControl card={current} collections={collections} onUpdateCard={onUpdateCard} onAddCollection={onAddCollection} />
@@ -705,9 +707,9 @@ function ReviewQueueInner({
       {!focusMode && coach}
 
       {confirmStartOpen && !focusMode && (
-        <Modal onClose={() => setConfirmStartOpen(false)} title="Start Review?">
+        <Modal onClose={() => setConfirmStartOpen(false)} title={t('Start Review?')}>
           <p className="text-xs text-slate-600 dark:text-slate-300">
-            Review opens full screen so you can study your cards without distractions. Start now?
+            {t('Review opens full screen so you can study your cards without distractions. Start now?')}
           </p>
           <div className="flex gap-2.5">
             <button
@@ -715,7 +717,7 @@ function ReviewQueueInner({
               onClick={() => setConfirmStartOpen(false)}
               className="flex-1 py-3 border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 text-xs font-bold rounded-2xl"
             >
-              No
+              {t('No')}
             </button>
             <button
               type="button"
@@ -725,7 +727,7 @@ function ReviewQueueInner({
               }}
               className="flex-1 py-3 bg-focus-primary text-white text-xs font-bold rounded-2xl"
             >
-              Yes
+              {t('Yes')}
             </button>
           </div>
         </Modal>

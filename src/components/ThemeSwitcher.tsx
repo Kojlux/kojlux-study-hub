@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Palette, Check } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ThemeSwitcher() {
   const { themeId, setThemeId, themes } = useTheme();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
@@ -25,14 +27,14 @@ export default function ThemeSwitcher() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Choose theme"
+        aria-label={t('Choose theme')}
         aria-expanded={open}
-        title="Choose theme"
+        title={t('Choose theme')}
         className="w-full flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4"
       >
         <span className="flex items-center gap-2.5 text-sm font-bold text-slate-700 dark:text-slate-200">
           <Palette className="w-4.5 h-4.5 text-focus-primary" />
-          Theme
+          {t('Theme')}
         </span>
         <span className="flex items-center gap-2">
           <span className="text-xs font-bold text-slate-400">{active.name}</span>

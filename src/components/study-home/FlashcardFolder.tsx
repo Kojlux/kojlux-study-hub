@@ -3,6 +3,7 @@ import type { MouseEvent, ReactElement } from 'react';
 import { ArrowRight, Layers } from 'lucide-react';
 import type { RecallCard } from '../../types';
 import { MathText } from '../blocks/Latex';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface FlashcardFolderProps {
   cards: readonly RecallCard[];
@@ -56,6 +57,7 @@ export default function FlashcardFolder({
   onStartReview,
   intervalMs = 4000,
 }: FlashcardFolderProps): ReactElement {
+  const { t } = useLanguage();
   const [index, setIndex] = useState<number>(0);
   // Only when nothing at all is due do we showcase the saved cards under the label "Cards".
   const showingSaved: boolean = dueCards.length === 0 && fallbackCards.length > 0;
@@ -77,11 +79,11 @@ export default function FlashcardFolder({
   const handleStart = (_event: MouseEvent<HTMLButtonElement>): void => onStartReview();
 
   return (
-    <article className="kh-folder" aria-label={showingSaved ? 'Cards preview' : 'Due cards preview'}>
+    <article className="kh-folder" aria-label={t(showingSaved ? 'Cards preview' : 'Due cards preview')}>
       <style>{CARD_CSS}</style>
       <div className="kh-folder-tab">
         <Layers size={13} aria-hidden="true" />
-        {showingSaved ? 'Cards' : 'Due today'}
+        {showingSaved ? t('Cards') : t('Due today')}
         <span className="kh-folder-count">{cards.length}</span>
       </div>
 
@@ -91,7 +93,7 @@ export default function FlashcardFolder({
             <div className="kh-fc-wrap">
               <button type="button" className="kh-fc" onClick={handleNext} aria-label="Next flashcard">
                 <span className="kh-fc-top">
-                  <span className="kh-chip kh-tone-indigo">{current.sourceTitle || 'Recall card'}</span>
+                  <span className="kh-chip kh-tone-indigo">{current.sourceTitle || t('Recall card')}</span>
                 </span>
 
                 <span className="kh-fc-stage" aria-live="off">
@@ -111,11 +113,11 @@ export default function FlashcardFolder({
             </div>
 
             <button type="button" className="kh-cta" onClick={handleStart}>
-              Start review <ArrowRight size={15} aria-hidden="true" />
+              {t('Start review')} <ArrowRight size={15} aria-hidden="true" />
             </button>
           </>
         ) : (
-          <p className="kh-folder-empty">You&rsquo;re all caught up. No cards due right now.</p>
+          <p className="kh-folder-empty">{t('You’re all caught up. No cards due right now.')}</p>
         )}
       </div>
     </article>

@@ -9,6 +9,7 @@ import ImageLightbox from './ImageLightbox';
 import { useToast } from './Toast';
 import ShareCollectionButton from './ShareCollectionButton';
 import { MathText } from './blocks/Latex';
+import { useLanguage } from '../context/LanguageContext';
 
 const UNCATEGORIZED = '__uncategorized__';
 
@@ -45,6 +46,7 @@ export default function StudyLibrary({
   onDeleteCollection,
   onPlayCollection,
 }: Props) {
+  const { t } = useLanguage();
   const recents = history.slice(0, 8);
   const savedCards = useMemo(() => cards.filter((c) => c.saved), [cards]);
 
@@ -58,22 +60,22 @@ export default function StudyLibrary({
         <button
           type="button"
           onClick={() => setTab('recents')}
-          title="Recent quizzes and summaries"
+          title={t('Recent quizzes and summaries')}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wide transition ${
             tab === 'recents' ? 'bg-white dark:bg-slate-700 text-focus-primary shadow-sm' : 'text-slate-500 dark:text-slate-400'
           }`}
         >
-          <History className="w-3.5 h-3.5" /> Recents
+          <History className="w-3.5 h-3.5" /> {t('Recents')}
         </button>
         <button
           type="button"
           onClick={() => setTab('saved')}
-          title="Flashcards you've saved to study later"
+          title={t("Flashcards you've saved to study later")}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wide transition ${
             tab === 'saved' ? 'bg-white dark:bg-slate-700 text-focus-primary shadow-sm' : 'text-slate-500 dark:text-slate-400'
           }`}
         >
-          <FolderOpen className="w-3.5 h-3.5" /> Saved {savedCards.length > 0 && `(${savedCards.length})`}
+          <FolderOpen className="w-3.5 h-3.5" /> {t('Saved')} {savedCards.length > 0 && `(${savedCards.length})`}
         </button>
       </div>
 
@@ -81,7 +83,7 @@ export default function StudyLibrary({
         recents.length > 0 ? (
           <RecentsPanel recents={recents} onBulkGenerate={onBulkGenerate} onError={onError} busy={busy} />
         ) : (
-          <EmptyPanel text="Recent quizzes and summaries will show up here." />
+          <EmptyPanel text={t('Recent quizzes and summaries will show up here.')} />
         )
       ) : savedCards.length > 0 ? (
         <SavedPanel
@@ -94,7 +96,7 @@ export default function StudyLibrary({
           onPlayCollection={onPlayCollection}
         />
       ) : (
-        <EmptyPanel text="Bookmark a flashcard while reviewing to build your saved library." />
+        <EmptyPanel text={t('Bookmark a flashcard while reviewing to build your saved library.')} />
       )}
     </div>
   );
@@ -123,6 +125,7 @@ function RecentsPanel({
   onError: (msg: string) => void;
   busy: boolean;
 }) {
+  const { t } = useLanguage();
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [cardCount, setCardCount] = useState<number | ''>(8);
@@ -170,12 +173,12 @@ function RecentsPanel({
       <div className="flex items-center justify-between">
         <p className="text-[0.625rem] text-slate-400 leading-relaxed">
           {selectMode
-            ? `${selectedIds.size} selected`
-            : 'Long-press an item to select a few and turn them into flashcards together.'}
+            ? t('{{count}} selected', { count: selectedIds.size })
+            : t('Long-press an item to select a few and turn them into flashcards together.')}
         </p>
         {selectMode && (
           <button onClick={clearSelection} className="text-[0.6875rem] font-bold text-slate-400 shrink-0">
-            Cancel
+            {t('Cancel')}
           </button>
         )}
       </div>
@@ -190,7 +193,7 @@ function RecentsPanel({
               onPointerUp={cancelPress}
               onPointerLeave={cancelPress}
               onClick={() => handleClick(item.id)}
-              title={selectMode ? undefined : 'Long-press to select'}
+              title={selectMode ? undefined : t('Long-press to select')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border text-left transition ${
                 selected
                   ? 'bg-focus-primary/10 border-focus-primary'
@@ -208,7 +211,7 @@ function RecentsPanel({
               )}
               <span className="flex-1 min-w-0">
                 <span className="block text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{item.title}</span>
-                <span className="block text-[0.625rem] text-slate-400 uppercase tracking-wide mt-0.5">{item.type}</span>
+                <span className="block text-[0.625rem] text-slate-400 uppercase tracking-wide mt-0.5">{t(item.type)}</span>
               </span>
             </button>
           );
@@ -217,7 +220,7 @@ function RecentsPanel({
       {selectMode && selectedIds.size > 0 && (
         <div className="flex items-center gap-2.5">
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-wide">Cards</span>
+            <span className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-wide">{t('Cards')}</span>
             <input
               type="number"
               inputMode="numeric"
@@ -234,8 +237,8 @@ function RecentsPanel({
                 if (!Number.isNaN(parsed)) setCardCount(Math.round(parsed));
               }}
               onBlur={() => setCardCount((c) => Math.min(50, Math.max(0, c === '' ? 0 : c)))}
-              aria-label="Number of flashcards to generate"
-              title="How many flashcards to generate from the selected items"
+              aria-label={t('Number of flashcards to generate')}
+              title={t('How many flashcards to generate from the selected items')}
               className="w-14 py-2.5 text-center text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 outline-none focus:border-focus-primary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
@@ -244,7 +247,7 @@ function RecentsPanel({
             onClick={() => {
               const count = cardCount === '' ? 0 : cardCount;
               if (count < 1) {
-                onError("Choose at least 1 flashcard — 0 won't generate anything.");
+                onError(t("Choose at least 1 flashcard — 0 won't generate anything."));
                 return;
               }
               const chosen = recents.filter((h) => selectedIds.has(h.id));
@@ -253,7 +256,7 @@ function RecentsPanel({
             }}
             className="flex-1 py-3 bg-focus-primary text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60"
           >
-            <Sparkles className="w-4 h-4" /> Create flashcards from {selectedIds.size} item{selectedIds.size === 1 ? '' : 's'}
+            <Sparkles className="w-4 h-4" /> {t('Create flashcards from {{count}} items', { count: selectedIds.size })}
           </button>
         </div>
       )}
@@ -283,6 +286,7 @@ function SavedPanel({
   onDeleteCollection: (id: string) => void;
   onPlayCollection: (cards: RecallCard[], label: string) => void;
 }) {
+  const { t } = useLanguage();
   const [filterSet, setFilterSet] = useState<Set<string>>(new Set());
   const [manageOpen, setManageOpen] = useState(false);
   const [studyCard, setStudyCard] = useState<RecallCard | null>(null);
@@ -318,20 +322,20 @@ function SavedPanel({
     filterSet.size === 0 ? savedCards : savedCards.filter((c) => filterSet.has(c.collectionId ?? UNCATEGORIZED));
 
   const collectionName = (id?: string) =>
-    id ? collections.find((c) => c.id === id)?.name ?? 'Uncategorized' : 'Uncategorized';
+    id ? collections.find((c) => c.id === id)?.name ?? t('Uncategorized') : t('Uncategorized');
 
   // Label for the Play button: the one selected collection/Uncategorized
   // chip if exactly one is active, otherwise "All Saved" (no filter, or
   // several chips at once).
   const activeLabel =
-    filterSet.size === 1 ? collectionName([...filterSet][0] === UNCATEGORIZED ? undefined : [...filterSet][0]) : 'All Saved';
+    filterSet.size === 1 ? collectionName([...filterSet][0] === UNCATEGORIZED ? undefined : [...filterSet][0]) : t('All Saved');
 
   return (
     <div className="space-y-3">
       {(collections.length > 0 || uncategorizedCount > 0) && (
         <div className="flex items-center gap-2">
           <div className="flex-1 flex flex-wrap gap-1.5">
-            <Chip label="All" active={filterSet.size === 0} onClick={() => setFilterSet(new Set())} />
+            <Chip label={t('All')} active={filterSet.size === 0} onClick={() => setFilterSet(new Set())} />
             {collections.map((c) => {
               const count = savedCards.filter((sc) => sc.collectionId === c.id).length;
               if (count === 0) return null;
@@ -346,7 +350,7 @@ function SavedPanel({
             })}
             {uncategorizedCount > 0 && (
               <Chip
-                label={`Uncategorized (${uncategorizedCount})`}
+                label={`${t('Uncategorized')} (${uncategorizedCount})`}
                 active={filterSet.has(UNCATEGORIZED)}
                 onClick={() => toggleFilter(UNCATEGORIZED)}
               />
@@ -356,8 +360,8 @@ function SavedPanel({
             <button
               type="button"
               onClick={() => setManageOpen(true)}
-              title="Rename or delete collections"
-              aria-label="Manage collections"
+              title={t('Rename or delete collections')}
+              aria-label={t('Manage collections')}
               className="shrink-0 w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-focus-primary flex items-center justify-center transition"
             >
               <Settings2 className="w-3.5 h-3.5" />
@@ -370,10 +374,10 @@ function SavedPanel({
         <button
           type="button"
           onClick={() => setReviewPrompt({ cards: visibleCards, label: activeLabel })}
-          title={`Start a review session with all ${visibleCards.length} card${visibleCards.length === 1 ? '' : 's'} — jumps to the Review page`}
+          title={t('Start a review session with all {{count}} cards — jumps to the Review page', { count: visibleCards.length })}
           className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-focus-primary text-white text-xs font-bold"
         >
-          <Play className="w-3.5 h-3.5" /> Play {activeLabel} ({visibleCards.length})
+          <Play className="w-3.5 h-3.5" /> {t('Play {{label}} ({{count}})', { label: activeLabel, count: visibleCards.length })}
         </button>
       )}
 
@@ -393,8 +397,8 @@ function SavedPanel({
               <button
                 type="button"
                 onClick={() => setReviewPrompt({ cards: [c], label: c.sourceTitle, editCardOnDecline: c })}
-                title="View and edit this flashcard"
-                aria-label="View and edit this flashcard"
+                title={t('View and edit this flashcard')}
+                aria-label={t('View and edit this flashcard')}
                 className="w-full flex items-center justify-center py-2 rounded-lg bg-focus-primary/10 text-focus-primary text-[0.6875rem] font-bold"
               >
                 <Eye className="w-4 h-4" />
@@ -415,9 +419,9 @@ function SavedPanel({
       )}
       {studyCard && <StudyCardModal key={studyCard.id} card={studyCard} onClose={() => setStudyCard(null)} />}
       {reviewPrompt && (
-        <Modal onClose={() => setReviewPrompt(null)} title="Enter Review mode?">
+        <Modal onClose={() => setReviewPrompt(null)} title={t('Enter Review mode?')}>
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Review mode focuses on flashcards only. Would you like to study {reviewPrompt.cards.length === 1 ? 'this card' : `these ${reviewPrompt.cards.length} cards`} now?
+            {reviewPrompt.cards.length === 1 ? t('Review mode focuses on flashcards only. Would you like to study this card now?') : t('Review mode focuses on flashcards only. Would you like to study these {{count}} cards now?', { count: reviewPrompt.cards.length })}
           </p>
           <div className="flex gap-2">
             <button
@@ -428,7 +432,7 @@ function SavedPanel({
               }}
               className="flex-1 rounded-xl border border-slate-200 py-3 text-sm font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300"
             >
-              No
+              {t('No')}
             </button>
             <button
               type="button"
@@ -438,7 +442,7 @@ function SavedPanel({
               }}
               className="flex-1 rounded-xl bg-focus-primary py-3 text-sm font-bold text-white"
             >
-              Yes, Review
+              {t('Yes, Review')}
             </button>
           </div>
         </Modal>
@@ -458,11 +462,12 @@ function SavedPanel({
 }
 
 function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  const { t } = useLanguage();
   return (
     <button
       type="button"
       onClick={onClick}
-      title={`Filter to ${label}`}
+      title={t('Filter to {{label}}', { label })}
       className={`px-2.5 py-1.5 rounded-full text-[0.6875rem] font-bold border transition ${
         active
           ? 'bg-focus-primary text-white border-focus-primary'
@@ -487,12 +492,13 @@ function ManageCollectionsModal({
   onDelete: (id: string) => void;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const { showToast } = useToast();
 
   return (
-    <Modal onClose={onClose} title="Manage collections">
+    <Modal onClose={onClose} title={t('Manage collections')}>
       <div className="space-y-1.5">
         {collections.map((c) => {
           const count = savedCards.filter((sc) => sc.collectionId === c.id).length;
@@ -510,7 +516,7 @@ function ManageCollectionsModal({
                   onBlur={() => {
                     if (renameValue.trim()) {
                       onRename(c.id, renameValue.trim());
-                      showToast('Collection renamed');
+                      showToast(t('Collection renamed'));
                     }
                     setRenamingId(null);
                   }}
@@ -526,7 +532,7 @@ function ManageCollectionsModal({
                     setRenamingId(c.id);
                     setRenameValue(c.name);
                   }}
-                  title="Rename"
+                  title={t('Rename')}
                   className="flex-1 min-w-0 text-left text-xs font-bold text-slate-700 dark:text-slate-200 truncate"
                 >
                   {c.name} <span className="text-slate-400 font-semibold">({count})</span>
@@ -537,10 +543,10 @@ function ManageCollectionsModal({
                 type="button"
                 onClick={() => {
                   onDelete(c.id);
-                  showToast('Collection deleted — cards kept as Uncategorized');
+                  showToast(t('Collection deleted — cards kept as Uncategorized'));
                 }}
-                aria-label={`Delete ${c.name}`}
-                title="Delete collection (cards stay saved, just uncategorized)"
+                aria-label={t('Delete {{name}}', { name: c.name })}
+                title={t('Delete collection (cards stay saved, just uncategorized)')}
                 className="shrink-0 text-slate-300 hover:text-rose-500"
               >
                 <X className="w-3.5 h-3.5" />
@@ -557,6 +563,7 @@ function ManageCollectionsModal({
 // as the main review flip card, without the rating step, since studying a
 // saved card here never touches its spaced-repetition schedule.
 function StudyCardModal({ card, onClose }: { card: RecallCard; onClose: () => void }) {
+  const { t } = useLanguage();
   const [revealed, setRevealed] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
@@ -568,8 +575,8 @@ function StudyCardModal({ card, onClose }: { card: RecallCard; onClose: () => vo
             type="button"
             onClick={() => setLightboxSrc(card.image!)}
             className="relative mx-auto block group"
-            aria-label="View image full screen"
-            title="View image full screen"
+            aria-label={t('View image full screen')}
+            title={t('View image full screen')}
           >
             <img
               src={card.image}
@@ -581,22 +588,22 @@ function StudyCardModal({ card, onClose }: { card: RecallCard; onClose: () => vo
           </button>
         )}
         <div>
-          <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Question</p>
+          <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-1.5">{t('Question')}</p>
           <MathText text={card.prompt} className="block text-sm font-bold text-slate-800 dark:text-slate-100 leading-relaxed" />
         </div>
         {revealed && (
           <div className="bg-focus-sage/10 border border-focus-sage/25 rounded-xl p-3">
-            <p className="text-[0.625rem] font-bold text-focus-sage-dark uppercase tracking-wide mb-1">Answer</p>
+            <p className="text-[0.625rem] font-bold text-focus-sage-dark uppercase tracking-wide mb-1">{t('Answer')}</p>
             <MathText text={card.answer} className="block text-xs text-slate-700 dark:text-slate-200" />
           </div>
         )}
         <button
           type="button"
           onClick={() => setRevealed((r) => !r)}
-          title={revealed ? 'Hide the answer again' : 'Reveal the answer'}
+          title={revealed ? t('Hide the answer again') : t('Reveal the answer')}
           className="w-full py-3 bg-focus-primary text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2"
         >
-          <RotateCw className="w-4 h-4" /> {revealed ? 'Hide Answer' : 'Show Answer'}
+          <RotateCw className="w-4 h-4" /> {revealed ? t('Hide Answer') : t('Show Answer')}
         </button>
       </div>
       {lightboxSrc && <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />}
@@ -620,6 +627,7 @@ function EditCardModal({
   onAddCollection: (collection: Collection) => void;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const [front, setFront] = useState(card.prompt);
   const [back, setBack] = useState(card.answer);
   const [label, setLabel] = useState(card.sourceTitle);
@@ -644,21 +652,21 @@ function EditCardModal({
       sourceTitle: label.trim() || card.sourceTitle,
       collectionId: finalCollectionId,
     });
-    showToast('Changes saved');
+    showToast(t('Changes saved'));
     onClose();
   };
 
   const removeFromSaved = () => {
     onUpdateCard({ ...card, saved: false, collectionId: undefined });
-    showToast('Removed from saved');
+    showToast(t('Removed from saved'));
     onClose();
   };
 
   return (
-    <Modal onClose={onClose} title="Edit flashcard">
+    <Modal onClose={onClose} title={t('Edit flashcard')}>
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Front</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Front')}</label>
           <textarea
             value={front}
             onChange={(e) => setFront(e.target.value)}
@@ -668,7 +676,7 @@ function EditCardModal({
           />
         </div>
         <div className="space-y-1.5">
-          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Back</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Back')}</label>
           <textarea
             value={back}
             onChange={(e) => setBack(e.target.value)}
@@ -677,7 +685,7 @@ function EditCardModal({
           />
         </div>
         <div className="space-y-1.5">
-          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Label</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Label')}</label>
           <input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
@@ -685,7 +693,7 @@ function EditCardModal({
           />
         </div>
         <div className="space-y-1.5">
-          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Collection</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Collection')}</label>
           {collections.length > 0 && (
             <select
               value={newCollectionName ? '' : collectionId}
@@ -695,7 +703,7 @@ function EditCardModal({
               }}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-focus-primary"
             >
-              <option value="">Uncategorized</option>
+              <option value="">{t('Uncategorized')}</option>
               {collections.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -709,24 +717,24 @@ function EditCardModal({
               setNewCollectionName(e.target.value);
               if (e.target.value) setCollectionId('');
             }}
-            placeholder="Or create a new collection…"
+            placeholder={t('Or create a new collection…')}
             className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-focus-primary"
           />
         </div>
         <div className="flex gap-2.5 pt-1">
           <button
             onClick={removeFromSaved}
-            title="Unsave this card — it stays where it was generated, just no longer in your saved library"
+            title={t('Unsave this card — it stays where it was generated, just no longer in your saved library')}
             className="py-3 px-4 bg-rose-50 dark:bg-rose-950/30 text-rose-500 text-xs font-bold rounded-2xl"
           >
-            Remove
+            {t('Remove')}
           </button>
           <button
             onClick={save}
             disabled={!canSave}
             className="flex-1 py-3 bg-focus-primary text-white text-xs font-bold rounded-2xl disabled:opacity-50"
           >
-            Save changes
+            {t('Save changes')}
           </button>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Type, FileText } from 'lucide-react';
 import { Subject, SUBJECT_OPTIONS } from '../lib/subjects';
+import { useLanguage } from '../context/LanguageContext';
 
 // ---------------------------------------------------------------------------
 // Design tokens — one place for the whole look.
@@ -121,8 +122,9 @@ export function SubjectChips({
   subject: Subject;
   onChange: (s: Subject) => void;
 }) {
+  const { t } = useLanguage();
   return (
-    <div role="radiogroup" aria-label="Subject" className="flex gap-1 p-1 overflow-x-auto rounded-xl bg-focus-primary/5 scrollbar-none">
+    <div role="radiogroup" aria-label={t('Subject')} className="flex gap-1 p-1 overflow-x-auto rounded-xl bg-focus-primary/5 scrollbar-none">
       {SUBJECT_OPTIONS.map((opt) => (
         <button
           key={opt.id}
@@ -130,10 +132,10 @@ export function SubjectChips({
           role="radio"
           aria-checked={subject === opt.id}
           onClick={() => onChange(opt.id)}
-          title={opt.hint}
+          title={t(opt.hint)}
           className={`${SEG_BTN} shrink-0 whitespace-nowrap ${subject === opt.id ? SEG_ON : SEG_OFF}`}
         >
-          {opt.label}
+          {t(opt.label)}
         </button>
       ))}
     </div>
@@ -185,19 +187,20 @@ export default function TopicPicker({
   onValueChange,
   hasFile,
 }: TopicPickerProps) {
+  const { t } = useLanguage();
   return (
     <div className="space-y-8">
       <div>
-        <span className={ui.eyebrow}>Subject</span>
+        <span className={ui.eyebrow}>{t('Subject')}</span>
         <SubjectChips subject={subject} onChange={onSubjectChange} />
       </div>
 
       <div>
-        <span className={ui.eyebrow}>{hasFile ? 'Focus (optional)' : 'Material'}</span>
+        <span className={ui.eyebrow}>{hasFile ? t('Focus (optional)') : t('Material')}</span>
         {!hasFile && (
           <div className="mb-4">
             <SegmentedTrack
-              label="Input type"
+              label={t('Input type')}
               options={MODE_IDS}
               value={mode}
               onChange={onModeChange}
@@ -205,7 +208,7 @@ export default function TopicPicker({
                 const Icon = MODE_META[id].icon;
                 return (
                   <>
-                    <Icon className="w-3.5 h-3.5 shrink-0" /> {MODE_META[id].label}
+                    <Icon className="w-3.5 h-3.5 shrink-0" /> {t(MODE_META[id].label)}
                   </>
                 );
               }}
@@ -218,10 +221,10 @@ export default function TopicPicker({
           onChange={(e) => onValueChange(e.target.value)}
           placeholder={
             hasFile
-              ? 'Optional: add extra instructions or focus areas…'
+              ? t('Optional: add extra instructions or focus areas…')
               : mode === 'topic'
-              ? 'Describe what to generate — as much detail as you like, e.g. "the water cycle: evaporation, condensation, precipitation, and collection"'
-              : 'Paste your notes or textbook text here…'
+              ? t('Describe what to generate — as much detail as you like, e.g. "the water cycle: evaporation, condensation, precipitation, and collection"')
+              : t('Paste your notes or textbook text here…')
           }
           rows={5}
           className={ui.field}

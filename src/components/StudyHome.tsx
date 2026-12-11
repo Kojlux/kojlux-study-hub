@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import type { Collection, HistoryItem, RecallCard } from '../types';
+import { useLanguage } from '../context/LanguageContext';
 import { BadgePackReveal, earnedMilestone } from './study-home/BadgeSystem';
 import { HistoryDetailModal } from './study-home/HistoryDetailModal';
 import RecentActivity from './study-home/RecentActivity';
@@ -234,6 +235,7 @@ export default function StudyHome({
   sidebarCollapse,
   children,
 }: StudyHomeProps): ReactElement {
+  const { t } = useLanguage();
   const { collapsed, toggle } = sidebarCollapse;
   const [selected, setSelected] = useState<HistoryItem | null>(null);
   const [celebration, setCelebration] = useState<number | null>(null);
@@ -279,7 +281,7 @@ export default function StudyHome({
           {children}
           <header className="kh-header">
             <div className="kh-header-copy">
-              <p className="kh-brand-title">Kojlux Study Hub</p>
+              <p className="kh-brand-title">{t('Kojlux Study Hub')}</p>
             </div>
             <div className="kh-header-actions">
               {onOpenNotifications && (
@@ -287,8 +289,8 @@ export default function StudyHome({
                   type="button"
                   className="kh-notification-button"
                   onClick={onOpenNotifications}
-                  aria-label={notificationCount > 0 ? `${notificationCount} unread notifications` : 'Notifications'}
-                  title="Notifications"
+                  aria-label={notificationCount > 0 ? t('{{count}} unread notifications', { count: notificationCount }) : t('Notifications')}
+                  title={t('Notifications')}
                 >
                   <BellIcon />
                   {notificationCount > 0 && <span className="kh-notification-count">{notificationCount > 9 ? '9+' : notificationCount}</span>}
@@ -300,17 +302,21 @@ export default function StudyHome({
           {firstStudyGuideStep && firstStudyGuideStep !== 'home' && (
             <section className="kh-first-study-guide" aria-live="polite">
               <div>
-                <p className="text-xs font-black uppercase tracking-wide">Your first study set · Step {firstStudyGuideStep === 'home' ? '1' : firstStudyGuideStep === 'source' ? '2' : '3'} of 3</p>
+                <p className="text-xs font-black uppercase tracking-wide">{t('Your first study set · Step {{step}} of 3', { step: firstStudyGuideStep === 'source' ? '2' : '3' })}</p>
                 <p className="mt-1 text-sm leading-relaxed">
                   {firstStudyGuideStep === 'home'
-                    ? 'Choose Quiz Builder to make a practice quiz or Summarizer to make study notes. We’ll point out where to add your material and create it.'
+                    ? t('Choose Quiz Builder to make a practice quiz or Summarizer to make study notes. We’ll point out where to add your material and create it.')
                     : firstStudyGuideStep === 'source'
-                    ? `Return to ${firstStudyGuideKind === 'notes' ? 'NoteCraft' : 'Quiz'} and add a topic or paste your notes in the highlighted Source area.`
-                    : `Return to ${firstStudyGuideKind === 'notes' ? 'NoteCraft' : 'Quiz'} and use the highlighted button to create your first study set.`}
+                    ? t('Return to {{destination}} and add a topic or paste your notes in the highlighted Source area.', {
+                        destination: t(firstStudyGuideKind === 'notes' ? 'NoteCraft' : 'Quiz'),
+                      })
+                    : t('Return to {{destination}} and use the highlighted button to create your first study set.', {
+                        destination: t(firstStudyGuideKind === 'notes' ? 'NoteCraft' : 'Quiz'),
+                      })}
                 </p>
               </div>
               <button type="button" onClick={onDismissFirstStudyGuide} className="kh-first-study-guide-dismiss">
-                Skip guide
+                {t('Skip guide')}
               </button>
             </section>
           )}

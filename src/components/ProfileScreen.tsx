@@ -9,6 +9,8 @@ import { ExamSheet, examColor } from './CalendarScreen';
 import ThemeSwitcher from './ThemeSwitcher';
 import StreakPill from './study-home/StreakPill';
 import { BadgePackReveal, BadgeProgressModal } from './study-home/BadgeSystem';
+import { useLanguage } from '../context/LanguageContext';
+import LanguageSelect from './LanguageSelect';
 
 interface Props {
   // Which half of the old Dashboard to render. Both now live inside the Notifications
@@ -71,6 +73,7 @@ export default function ProfileScreen({
   notifPermission, onEnableNotifications, pushRegistrationStatus,
   initialExamId, onNotificationTargetHandled,
 }: Props) {
+  const { t } = useLanguage();
   // Grade level, appearance, account email, and sign out/in used to live
   // inline on this screen. They're account/settings-flavored rather than
   // things a student checks every visit, so they've moved into a full-page
@@ -208,7 +211,7 @@ export default function ProfileScreen({
         </>
       ) : (
         <div className="space-y-7">
-          <p className="px-1 text-sm text-slate-500 dark:text-slate-400 truncate">{email || 'Signed in as guest'}</p>
+          <p className="px-1 text-sm text-slate-500 dark:text-slate-400 truncate">{email || t('Signed in as guest')}</p>
           <ProfileSection
             gradeLevel={gradeLevel}
             onGradeLevelChange={onGradeLevelChange}
@@ -295,9 +298,10 @@ const ROW_LABEL_CLASS = 'text-[0.9375rem] font-medium text-slate-900 dark:text-w
 
 // Eyebrow label above a group's card.
 function SettingsGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  const { t } = useLanguage();
   return (
     <section>
-      <h3 className="text-[0.6875rem] font-bold tracking-[0.12em] text-slate-400 uppercase mb-2.5 ml-1">{label}</h3>
+      <h3 className="text-[0.6875rem] font-bold tracking-[0.12em] text-slate-400 uppercase mb-2.5 ml-1">{t(label)}</h3>
       {children}
     </section>
   );
@@ -372,6 +376,7 @@ const ProfileSection = memo(function ProfileSection({
   onAgeBandSelect,
   onAgeBandSave,
 }: ProfileSectionProps) {
+  const { t } = useLanguage();
   const canSave = nameForm.isValid && nameForm.isDirty && !nameForm.isSaving;
   return (
     <SettingsGroup label="Profile">
@@ -386,14 +391,14 @@ const ProfileSection = memo(function ProfileSection({
           }}
         >
           <label htmlFor="profile-display-name" className={ROW_LABEL_CLASS}>
-            Display name
+            {t('Display name')}
           </label>
           <div className="flex items-center gap-2 mt-2.5">
             <input
               id="profile-display-name"
               value={nameForm.value}
               maxLength={40}
-              placeholder="Your name"
+              placeholder={t('Your name')}
               aria-invalid={!nameForm.isValid}
               onChange={(event) => onNameChange(event.target.value)}
               className="min-w-0 flex-1 h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3.5 text-[0.9375rem] text-slate-900 dark:text-white placeholder:text-slate-400 outline-none transition-shadow focus:border-focus-primary focus:ring-4 focus:ring-focus-primary/15"
@@ -403,7 +408,7 @@ const ProfileSection = memo(function ProfileSection({
               disabled={!canSave}
               className="h-11 px-5 rounded-xl bg-focus-primary text-white text-sm font-semibold disabled:opacity-40 active:scale-95 transition"
             >
-              {nameForm.isSaving ? 'Saving…' : 'Save'}
+              {nameForm.isSaving ? t('Saving…') : t('Save')}
             </button>
           </div>
         </form>
@@ -420,6 +425,7 @@ const ProfileSection = memo(function ProfileSection({
 });
 
 const StreakMilestoneCard = memo(function StreakMilestoneCard({ streak, daysActive, onOpen }: StreakMilestoneCardProps) {
+  const { t } = useLanguage();
   return (
     <SettingsGroup label="Study streak">
       <div className={`${CARD_CLASS} flex items-center justify-between gap-4 px-4 py-3.5`}>
@@ -428,8 +434,8 @@ const StreakMilestoneCard = memo(function StreakMilestoneCard({ streak, daysActi
             <Flame className="w-5 h-5 text-focus-primary" aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className={ROW_LABEL_CLASS}>Creator streak</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">View milestones and badges</p>
+            <p className={ROW_LABEL_CLASS}>{t('Creator streak')}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('View milestones and badges')}</p>
           </div>
         </div>
         <StreakPill streak={streak} daysActive={daysActive} onOpen={onOpen} />
@@ -443,11 +449,12 @@ const StreakMilestoneCard = memo(function StreakMilestoneCard({ streak, daysActi
 // button: 'granted'/'denied' can only be changed from the browser's own site
 // settings (the Notification API can't re-prompt once denied).
 const NotificationStatus = memo(function NotificationStatus({ permission, onEnable, pushStatus }: PreferencesPanelProps) {
+  const { t } = useLanguage();
   const statusText: Record<NotificationSupportState, string> = {
-    granted: 'Allowed by browser',
-    denied: 'Blocked',
-    default: 'Not enabled yet',
-    unsupported: 'Not supported on this device',
+    granted: t('Allowed by browser'),
+    denied: t('Blocked'),
+    default: t('Not enabled yet'),
+    unsupported: t('Not supported on this device'),
   };
   const dotClasses: Record<NotificationSupportState, string> = {
     granted: 'bg-emerald-500',
@@ -457,11 +464,11 @@ const NotificationStatus = memo(function NotificationStatus({ permission, onEnab
   };
   const Icon = permission === 'granted' ? BellRing : permission === 'denied' || permission === 'unsupported' ? BellOff : Bell;
   const pushStatusText: Record<PushRegistrationStatus, string> = {
-    idle: 'Background delivery not checked',
-    checking: 'Setting up background delivery…',
-    registered: 'Background push is registered',
-    failed: 'Background push setup failed',
-    'local-only': 'Notifications are available while the app is open',
+    idle: t('Background delivery not checked'),
+    checking: t('Setting up background delivery…'),
+    registered: t('Background push is registered'),
+    failed: t('Background push setup failed'),
+    'local-only': t('Notifications are available while the app is open'),
   };
 
   return (
@@ -472,7 +479,7 @@ const NotificationStatus = memo(function NotificationStatus({ permission, onEnab
             <Icon className="w-5 h-5 text-slate-500 dark:text-slate-400" aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className={ROW_LABEL_CLASS}>Notifications</p>
+            <p className={ROW_LABEL_CLASS}>{t('Notifications')}</p>
             <p className="flex items-center gap-1.5 mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotClasses[permission]}`} />
               {statusText[permission]}
@@ -492,7 +499,7 @@ const NotificationStatus = memo(function NotificationStatus({ permission, onEnab
             onClick={onEnable}
             className="shrink-0 h-9 px-4 rounded-full bg-focus-primary text-white text-xs font-semibold active:scale-95 transition"
           >
-            Enable
+            {t('Enable')}
           </button>
         ) : permission === 'granted' && pushStatus !== 'checking' ? (
           <button
@@ -500,7 +507,7 @@ const NotificationStatus = memo(function NotificationStatus({ permission, onEnab
             onClick={onEnable}
             className="shrink-0 h-9 px-4 rounded-full bg-focus-primary text-white text-xs font-semibold active:scale-95 transition"
           >
-            {pushStatus === 'registered' ? 'Refresh' : 'Retry setup'}
+            {pushStatus === 'registered' ? t('Refresh') : t('Retry setup')}
           </button>
         ) : null}
       </div>
@@ -514,9 +521,9 @@ const NotificationStatus = memo(function NotificationStatus({ permission, onEnab
             <BellOff className="w-4 h-4 text-rose-600 dark:text-rose-400" aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">Notifications are blocked</p>
+            <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">{t('Notifications are blocked')}</p>
             <p className="text-xs text-rose-600/90 dark:text-rose-400/90 mt-0.5">
-              Allow them in your browser's site settings to get exam reminders.
+              {t("Allow them in your browser's site settings to get exam reminders.")}
             </p>
           </div>
         </div>
@@ -526,12 +533,14 @@ const NotificationStatus = memo(function NotificationStatus({ permission, onEnab
 });
 
 const PreferencesPanel = memo(function PreferencesPanel({ permission, onEnable, pushStatus }: PreferencesPanelProps) {
+  const { t } = useLanguage();
   return (
     <SettingsGroup label="Preferences">
       <div className={`${CARD_CLASS} divide-y divide-slate-100 dark:divide-slate-800`}>
         <NotificationStatus permission={permission} onEnable={onEnable} pushStatus={pushStatus} />
+        <LanguageSelect />
         <div className="px-4 py-4">
-          <span className={ROW_LABEL_CLASS}>Appearance</span>
+          <span className={ROW_LABEL_CLASS}>{t('Appearance')}</span>
           <div className="mt-2.5">
             <ThemeSwitcher />
           </div>
@@ -542,6 +551,7 @@ const PreferencesPanel = memo(function PreferencesPanel({ permission, onEnable, 
 });
 
 const LegalSection = memo(function LegalSection() {
+  const { t } = useLanguage();
   return (
     <SettingsGroup label="Legal">
       <div className={`${CARD_CLASS} overflow-hidden`}>
@@ -552,7 +562,7 @@ const LegalSection = memo(function LegalSection() {
           className="flex items-center justify-between gap-3.5 px-4 min-h-[3.5rem] transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 active:bg-slate-100 dark:active:bg-slate-800"
         >
           <span className={`flex items-center gap-3.5 ${ROW_LABEL_CLASS}`}>
-            <Shield className="w-5 h-5 text-slate-500 dark:text-slate-400" aria-hidden /> Privacy Policy
+            <Shield className="w-5 h-5 text-slate-500 dark:text-slate-400" aria-hidden /> {t('Privacy Policy')}
           </span>
           <ExternalLink className="w-4 h-4 text-slate-400" aria-hidden />
         </a>
@@ -567,6 +577,7 @@ const DestructiveAccountActions = memo(function DestructiveAccountActions({
   onSignOut,
   onDeleteAccount,
 }: DestructiveAccountActionsProps) {
+  const { t } = useLanguage();
   const row =
     'w-full flex items-center gap-3.5 px-3 min-h-[3.25rem] rounded-2xl text-[0.9375rem] transition active:scale-[0.99]';
   return (
@@ -578,7 +589,7 @@ const DestructiveAccountActions = memo(function DestructiveAccountActions({
             onClick={onSignIn}
             className={`${row} font-semibold text-focus-primary hover:bg-focus-primary/10`}
           >
-            <LogIn className="w-5 h-5" aria-hidden /> Sign in
+            <LogIn className="w-5 h-5" aria-hidden /> {t('Sign in')}
           </button>
         ) : (
           <>
@@ -587,14 +598,14 @@ const DestructiveAccountActions = memo(function DestructiveAccountActions({
               onClick={onSignOut}
               className={`${row} font-medium text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60`}
             >
-              <LogOut className="w-5 h-5 text-slate-500 dark:text-slate-400" aria-hidden /> Sign out
+              <LogOut className="w-5 h-5 text-slate-500 dark:text-slate-400" aria-hidden /> {t('Sign out')}
             </button>
             <button
               type="button"
               onClick={onDeleteAccount}
               className={`${row} font-medium text-rose-600/90 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30`}
             >
-              <Trash2 className="w-5 h-5" aria-hidden /> Delete account
+              <Trash2 className="w-5 h-5" aria-hidden /> {t('Delete account')}
             </button>
           </>
         )}
@@ -613,6 +624,7 @@ function GradeLevelRow({
   gradeLevel: string;
   onGradeLevelChange: (g: string) => void;
 }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
@@ -630,12 +642,12 @@ function GradeLevelRow({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Choose grade level"
+        aria-label={t('Choose grade level')}
         aria-expanded={open}
-        title="Choose grade level"
+        title={t('Choose grade level')}
         className="w-full min-h-[3.5rem] flex items-center justify-between gap-3"
       >
-        <span className="text-[0.9375rem] font-medium text-slate-900 dark:text-white">Grade level</span>
+        <span className="text-[0.9375rem] font-medium text-slate-900 dark:text-white">{t('Grade level')}</span>
         <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
           <span className="text-[0.9375rem]">{gradeLevel}</span>
           <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />

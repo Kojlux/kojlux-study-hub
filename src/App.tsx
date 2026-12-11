@@ -43,6 +43,7 @@ import NotificationCenter, { type NotificationPanel } from './components/Notific
 import BottomNav, { NavTab } from './components/BottomNav';
 import { clearDeepLinkUrl, parseDeepLinkCardId, parseDeepLinkCollectionId } from './lib/deepLink';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import SharedLinkGate from './components/SharedLinkGate';
 import { fetchSharedCard, fetchSharedCollection } from './lib/sharedCards';
 import { cardFromSharedSnapshot } from './lib/sharedImport';
@@ -77,13 +78,16 @@ export default function App() {
   }, []);
 
   return (
-    <ThemeProvider>
-      <AppContent />
-    </ThemeProvider>
+    <LanguageProvider>
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
+    </LanguageProvider>
   );
 }
 
 function AppContent() {
+  const { t } = useLanguage();
   const [notificationLink] = useState(parseNotificationLink);
   const [notificationExamId, setNotificationExamId] = useState<string | null>(notificationLink?.examId ?? null);
   useEffect(() => {
@@ -1295,7 +1299,7 @@ function AppContent() {
             {!focusSession && (
               <header className="sticky top-0 z-30 bg-focus-bg/90 dark:bg-slate-950/90 backdrop-blur-md px-5 pt-6 pb-3 flex items-center justify-between gap-3">
                 <h1 className="text-sm font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                  {SCREEN_TITLES[activeTab]}
+                  {t(SCREEN_TITLES[activeTab])}
                 </h1>
               </header>
             )}
@@ -1399,14 +1403,14 @@ function AppContent() {
               <AlertCircle className="w-8 h-8 text-rose-600 dark:text-rose-400" />
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wide">Something went wrong</h3>
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wide">{t('Something went wrong')}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{errorMsg}</p>
             </div>
             <button
               onClick={() => setErrorMsg(null)}
               className="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-2xl transition shadow-sm"
             >
-              Dismiss
+              {t('Dismiss')}
             </button>
           </div>
         </div>

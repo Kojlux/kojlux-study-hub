@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, PointerEvent, ReactElement } from 'react';
 import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 // 'profile' is kept as a legacy route id only (old notification links may still point
 // at it). It no longer has a nav icon: Calendar and Settings live in the Notifications
@@ -181,6 +182,7 @@ export default function BottomNav({
   coachMarks = false,
   onCoachDismiss,
 }: BottomNavProps): ReactElement {
+  const { t } = useLanguage();
   const current: NavTab | null = overlayOpen ? null : active;
   const dataActive: string = overlayOpen ? 'overlay' : active;
   const [expanded, setExpanded] = useState<boolean>(false);
@@ -250,7 +252,7 @@ export default function BottomNav({
         data-active={dataActive}
         data-collapsed={collapsed}
         style={collapsed ? { width: 80 } : undefined}
-        aria-label="Primary"
+        aria-label={t('Primary')}
       >
         <div className="kh-brand">
           <span className="kh-brand-mark" aria-hidden="true" style={brandMarkStyle}>
@@ -265,12 +267,12 @@ export default function BottomNav({
                 type="button"
                 className="kh-nav-item"
                 aria-current={current === key ? 'page' : undefined}
-                aria-label={label}
-                title={label}
+                aria-label={t(label)}
+                title={t(label)}
                 onClick={() => handleNavigate(key)}
               >
                 <NavIcon tab={key} active={current === key} size={22} />
-                <span className="kh-global-label" style={labelStyle}>{label}</span>
+                <span className="kh-global-label" style={labelStyle}>{t(label)}</span>
               </button>
             </li>
           ))}
@@ -280,17 +282,17 @@ export default function BottomNav({
           className="kh-nav-item kh-collapse"
           onClick={handleCollapseToggle}
           aria-expanded={!collapsed}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          title={collapsed ? 'Expand sidebar' : undefined}
+          aria-label={t(collapsed ? 'Expand sidebar' : 'Collapse sidebar')}
+          title={collapsed ? t('Expand sidebar') : undefined}
         >
           <ToggleIcon size={20} strokeWidth={1.9} aria-hidden="true" />
-          <span className="kh-global-label" style={labelStyle}>Collapse</span>
+          <span className="kh-global-label" style={labelStyle}>{t('Collapse')}</span>
         </button>
       </nav>
 
       <div className="kh-global-mobile" data-active={dataActive}>
         {showCoach && (
-          <div className="kh-coach-layer" role="note" aria-label="Getting started">
+          <div className="kh-coach-layer" role="note" aria-label={t('Getting started')}>
             <style>{COACH_CSS}</style>
             {/* One pop-up only, centred over the middle of the bar. Its pointer still aims at the Quiz icon. */}
             <div className="kh-coach-row" style={{ display: 'flex', justifyContent: 'center' }}>
@@ -303,10 +305,10 @@ export default function BottomNav({
                   className="kh-coach-card-main"
                   onClick={() => handleNavigate('quiz')}
                 >
-                  <span className="kh-coach-title">{COACH_COPY.quiz.title}</span>
-                  <span className="kh-coach-body">{COACH_COPY.quiz.body}</span>
+                  <span className="kh-coach-title">{t(COACH_COPY.quiz.title)}</span>
+                  <span className="kh-coach-body">{t(COACH_COPY.quiz.body)}</span>
                 </button>
-                <button type="button" className="kh-coach-close" onClick={onCoachDismiss} aria-label="Dismiss tip">
+                <button type="button" className="kh-coach-close" onClick={onCoachDismiss} aria-label={t('Dismiss tip')}>
                   <X size={12} aria-hidden="true" />
                 </button>
               </div>
@@ -322,21 +324,21 @@ export default function BottomNav({
           onPointerCancel={() => { pointerStartY.current = null; }}
           onClick={handleToggle}
           aria-expanded={expanded}
-          aria-label={expanded ? 'Collapse navigation' : 'Expand navigation'}
-          title={expanded ? 'Collapse navigation' : 'Expand navigation'}
+          aria-label={t(expanded ? 'Collapse navigation' : 'Expand navigation')}
+          title={t(expanded ? 'Collapse navigation' : 'Expand navigation')}
         >
           <span className="kh-mobile-handle-grip" aria-hidden="true" />
         </button>
-        <div className="kh-mobile-icons" style={barStyle} role="navigation" aria-label="Primary navigation">
+        <div className="kh-mobile-icons" style={barStyle} role="navigation" aria-label={t('Primary navigation')}>
           {tabs.map(({ key, label }) => (
             <button
               key={key}
               type="button"
               className={`kh-mobile-icon${showCoach && key === 'quiz' ? ' kh-coach-target' : ''}`}
               style={barButtonStyle(current === key)}
-              aria-label={label}
+              aria-label={t(label)}
               aria-current={current === key ? 'page' : undefined}
-              title={label}
+              title={t(label)}
               onClick={() => handleNavigate(key)}
             >
               <NavIcon tab={key} active={current === key} size={22} />
@@ -351,17 +353,17 @@ export default function BottomNav({
             type="button"
             className="kh-mobile-backdrop"
             onClick={() => setExpanded(false)}
-            aria-label="Close navigation"
+            aria-label={t('Close navigation')}
           />
-          <section className="kh-mobile-sheet" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <section className="kh-mobile-sheet" role="dialog" aria-modal="true" aria-label={t('Navigation menu')}>
             <header className="kh-mobile-sheet-header">
               <div className="kh-brand">
                 <span className="kh-brand-mark" aria-hidden="true" style={brandMarkStyle}>
                   <img src={appLogo} alt="" style={brandLogoStyle} draggable={false} />
                 </span>
-                <span className="kh-brand-name">Kojlux Study Hub</span>
+                <span className="kh-brand-name">{t('Kojlux Study Hub')}</span>
               </div>
-              <button type="button" className="kh-mobile-close" onClick={() => setExpanded(false)} aria-label="Close navigation">
+              <button type="button" className="kh-mobile-close" onClick={() => setExpanded(false)} aria-label={t('Close navigation')}>
                 <X size={20} aria-hidden="true" />
               </button>
             </header>

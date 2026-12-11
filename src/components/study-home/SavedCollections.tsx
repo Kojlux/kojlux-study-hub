@@ -2,7 +2,7 @@ import type { CSSProperties, MouseEvent, ReactElement } from 'react';
 import { Folder } from 'lucide-react';
 import type { Collection, RecallCard } from '../../types';
 import type { TagTone } from './types';
-import { pluralize } from './utils';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface SavedCollectionsProps {
   collections: readonly Collection[];
@@ -22,6 +22,7 @@ type StaggerStyle = CSSProperties & { '--i': number };
 const TONES: readonly TagTone[] = ['emerald', 'indigo', 'sky', 'rose'];
 
 function CollectionRow({ collection, cards, index, onOpen }: CollectionRowProps): ReactElement {
+  const { t } = useLanguage();
   const collectionCards: RecallCard[] = cards.filter((card) => card.saved && card.collectionId === collection.id);
   const masteredCount: number = collectionCards.filter((card) => card.reps >= 3 && card.intervalDays >= 7).length;
   const percent: number = collectionCards.length > 0 ? Math.round((masteredCount / collectionCards.length) * 100) : 0;
@@ -39,10 +40,10 @@ function CollectionRow({ collection, cards, index, onOpen }: CollectionRowProps)
           <span className="kh-collection-copy">
             <span className="kh-collection-head">
               <span className="kh-collection-name">{collection.name}</span>
-              <span className="kh-chip">Saved set</span>
+              <span className="kh-chip">{t('Saved set')}</span>
             </span>
             <span className="kh-collection-meta">
-              {pluralize(collectionCards.length, 'card')} &bull; {percent}% mastered
+              {t('{{count}} cards', { count: collectionCards.length })} &bull; {t('{{percent}}% mastered', { percent })}
             </span>
             <span className="kh-meter" role="presentation">
               <span className="kh-meter-fill" style={{ width: `${percent}%` }} />
@@ -56,10 +57,11 @@ function CollectionRow({ collection, cards, index, onOpen }: CollectionRowProps)
 
 /** Stacked folder rows with a staggered entrance (delay driven by --i). */
 export default function SavedCollections({ collections, cards, onOpen }: SavedCollectionsProps): ReactElement {
+  const { t } = useLanguage();
   return (
     <section className="kh-saved-collections" aria-labelledby="kh-collections-title">
       <h2 id="kh-collections-title" className="kh-section-title">
-        Saved collections
+        {t('Saved collections')}
       </h2>
       {collections.length > 0 ? (
         <ul className="kh-collections">
@@ -68,7 +70,7 @@ export default function SavedCollections({ collections, cards, onOpen }: SavedCo
           ))}
         </ul>
       ) : (
-        <p className="kh-folder-empty">Saved sets will show up here.</p>
+        <p className="kh-folder-empty">{t('Saved sets will show up here.')}</p>
       )}
     </section>
   );

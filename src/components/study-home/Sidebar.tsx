@@ -4,6 +4,7 @@ import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import NavigationGlyph from './NavigationGlyph';
 import { COACH_COPY, COACH_CSS } from '../BottomNav';
 import type { NavigateHandler, NavItem } from './types';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface SidebarProps {
   items: readonly NavItem[];
@@ -104,6 +105,7 @@ export default function Sidebar({
   coachMarks = false,
   onCoachDismiss,
 }: SidebarProps): ReactElement {
+  const { t } = useLanguage();
   const handleItemClick = (_event: MouseEvent<HTMLButtonElement>, id: NavItem['id']): void => {
     if (id === 'home') return; // already here
     onNavigate(id as Parameters<NavigateHandler>[0]);
@@ -183,13 +185,13 @@ export default function Sidebar({
                 type="button"
                 className={`kh-nav-item${coachActive && item.id === 'quiz' ? ' kh-coach-target' : ''}`}
                 aria-current={isActive ? 'page' : undefined}
-                title={collapsed ? item.label : undefined}
+                title={collapsed ? t(item.label) : undefined}
                 onClick={(event: MouseEvent<HTMLButtonElement>) => handleItemClick(event, item.id)}
               >
                 {BarIcon({ id: item.id, active: isActive }) ?? (
                   <NavigationGlyph tab={item.id} active={isActive} size={22} />
                 )}
-                <span className="kh-nav-label">{item.label}</span>
+                <span className="kh-nav-label">{t(item.label)}</span>
               </button>
             </li>
           );
@@ -201,17 +203,17 @@ export default function Sidebar({
         className="kh-nav-item kh-collapse"
         onClick={handleToggle}
         aria-expanded={!collapsed}
-        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        title={collapsed ? 'Expand sidebar' : undefined}
+        aria-label={t(collapsed ? 'Expand sidebar' : 'Collapse sidebar')}
+        title={collapsed ? t('Expand sidebar') : undefined}
       >
         <ToggleIcon size={20} strokeWidth={1.9} aria-hidden="true" />
-        <span className="kh-nav-label">Collapse</span>
+        <span className="kh-nav-label">{t('Collapse')}</span>
       </button>
     </nav>
 
     {coachActive && <style>{COACH_CSS}</style>}
     {coachActive && anchor && (
-      <div className="kh-coach-side" style={{ left: anchor.x, top: quizTop }} role="note" aria-label="Getting started">
+      <div className="kh-coach-side" style={{ left: anchor.x, top: quizTop }} role="note" aria-label={t('Getting started')}>
         <div
           className="kh-coach-card kh-coach-card--side kh-coach-card--solo"
           style={{ height: COACH_CARD_H, animationDelay: '0.1s' }}
@@ -222,10 +224,10 @@ export default function Sidebar({
             aria-hidden="true"
           />
           <button type="button" className="kh-coach-card-main" onClick={() => onNavigate('quiz')}>
-            <span className="kh-coach-title">{COACH_COPY.quiz.title}</span>
-            <span className="kh-coach-body">{COACH_COPY.quiz.body}</span>
+            <span className="kh-coach-title">{t(COACH_COPY.quiz.title)}</span>
+            <span className="kh-coach-body">{t(COACH_COPY.quiz.body)}</span>
           </button>
-          <button type="button" className="kh-coach-close" onClick={onCoachDismiss} aria-label="Dismiss tip">
+          <button type="button" className="kh-coach-close" onClick={onCoachDismiss} aria-label={t('Dismiss tip')}>
             <X size={12} aria-hidden="true" />
           </button>
         </div>

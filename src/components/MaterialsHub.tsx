@@ -37,6 +37,7 @@ import {
 import { listSavedMaterials, saveMaterial, unsaveMaterial, SavedMaterial } from '../lib/savedMaterials';
 import { ToastProvider, useToast } from './Toast';
 import Modal from './Modal';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Props {
   currentUserId: string | null; // Firebase Auth uid, or null when signed out
@@ -137,15 +138,16 @@ function getUploadedAt(material: unknown): Date | null {
   return null;
 }
 
-function formatRelativeTime(date: Date): string {
-  const minutes = Math.round((Date.now() - date.getTime()) / 60000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes}m ago`;
+function formatRelativeTime(date: Date, language: string): string {
+  const formatter = new Intl.RelativeTimeFormat(language, { numeric: 'auto' });
+  const minutes = Math.round((date.getTime() - Date.now()) / 60000);
+  if (Math.abs(minutes) < 1) return formatter.format(0, 'second');
+  if (Math.abs(minutes) < 60) return formatter.format(minutes, 'minute');
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (Math.abs(hours) < 24) return formatter.format(hours, 'hour');
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  return `${Math.round(days / 30)}mo ago`;
+  if (Math.abs(days) < 30) return formatter.format(days, 'day');
+  return formatter.format(Math.round(days / 30), 'month');
 }
 
 export default function MaterialsHub({ currentUserId, defaultGradeLevel, onError, onStudyActivity, onReportMaterial }: Props) {
@@ -164,6 +166,7 @@ export default function MaterialsHub({ currentUserId, defaultGradeLevel, onError
 
 function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyActivity, onReportMaterial }: Props) {
   const { showToast } = useToast();
+  const { t } = useLanguage();
   const [queryText, setQueryText] = useState('');
   const [results, setResults] = useState<CommunityLink[]>([]);
   const [loadingRecent, setLoadingRecent] = useState(false);
@@ -206,7 +209,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
       setSavedIds(new Set(saved.map((m) => m.id)));
     } catch (err) {
       console.error('Failed to load saved materials', err);
-      onError("Couldn't load your saved materials right now.");
+      onError(t("Couldn't load your saved materials right now."));
     } finally {
       setLoadingSaved(false);
     }
@@ -242,7 +245,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
       }
     } catch (err) {
       console.error('Failed to update saved materials', err);
-      onError("Couldn't update your saved list right now.");
+      onError(t("Couldn't update your saved list right now."));
     } finally {
       setTogglingSaveId(null);
     }
@@ -261,7 +264,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
       });
     } catch (err) {
       console.error('Failed to remove saved material', err);
-      onError("Couldn't remove that from your list right now.");
+      onError(t("Couldn't remove that from your list right now."));
     } finally {
       setRemovingSavedId(null);
     }
@@ -279,7 +282,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
       setSearched(false);
     } catch (err) {
       console.error('Failed to load recent materials', err);
-      onError("Couldn't load materials right now.");
+      onError(t("Couldn't load materials right now."));
     } finally {
       setLoadingRecent(false);
     }
@@ -308,7 +311,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
       setSearched(true);
     } catch (err) {
       console.error('Materials search failed', err);
-      onError("Couldn't search materials right now.");
+      onError(t("Couldn't search materials right now."));
     } finally {
       setSearching(false);
     }
@@ -342,10 +345,10 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
         storagePath: material.storagePath,
       });
       setResults((prev) => prev.filter((m) => m.id !== material.id));
-      showToast('Removed');
+      showToast(t('Removed'));
     } catch (err) {
       console.error('Failed to delete material', err);
-      onError(err instanceof Error ? err.message : "Couldn't delete that — please try again.");
+      onError(err instanceof Error ? err.message : t("Couldn't delete that — please try again."));
     } finally {
       setDeletingId(null);
       setConfirmingDeleteId(null);
@@ -426,7 +429,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
-          <Link2 className="w-3.5 h-3.5 text-focus-primary" /> Materials
+          <Link2 className="w-3.5 h-3.5 text-focus-primary" /> {t('Materials')}
           {activeTab === 'browse' && !loadingRecent && !searching && results.length > 0 && (
             <span className="inline-flex items-center justify-center min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[0.625rem] font-bold normal-case tracking-normal text-slate-500 dark:text-slate-400">
               {results.length}
@@ -435,20 +438,20 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
         </span>
         <button
           type="button"
-          onClick={() => (currentUserId ? setShowSubmit(true) : onError('Sign in to share a material.'))}
-          title={currentUserId ? 'Share a study material with other students' : 'Sign in to share a material'}
+          onClick={() => (currentUserId ? setShowSubmit(true) : onError(t('Sign in to share a material.')))}
+          title={currentUserId ? t('Share a study material with other students') : t('Sign in to share a material')}
           className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.6875rem] font-bold transition ${
             currentUserId
               ? 'bg-focus-primary/10 text-focus-primary hover:bg-focus-primary/15'
               : 'text-slate-400'
           }`}
         >
-          <PlusCircle className="w-3.5 h-3.5" /> Share material
+          <PlusCircle className="w-3.5 h-3.5" /> {t('Share material')}
         </button>
       </div>
 
       {!currentUserId && (
-        <p className="text-[0.625rem] text-slate-400 text-center">Sign in to share a material or save one to Shared with me.</p>
+        <p className="text-[0.625rem] text-slate-400 text-center">{t('Sign in to share a material or save one to Shared with me.')}</p>
       )}
 
       {currentUserId && (
@@ -460,7 +463,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
               activeTab === 'browse' ? 'bg-white dark:bg-slate-900 text-focus-primary shadow-sm' : 'text-slate-500 dark:text-slate-400'
             }`}
           >
-            <Link2 className="w-3.5 h-3.5" /> Browse
+            <Link2 className="w-3.5 h-3.5" /> {t('Browse')}
           </button>
           <button
             type="button"
@@ -469,7 +472,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
               activeTab === 'saved' ? 'bg-white dark:bg-slate-900 text-focus-primary shadow-sm' : 'text-slate-500 dark:text-slate-400'
             }`}
           >
-            <Users className="w-3.5 h-3.5" /> Shared with me
+            <Users className="w-3.5 h-3.5" /> {t('Shared with me')}
           </button>
         </div>
       )}
@@ -484,13 +487,13 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
             if (!next.trim() && searched) void loadRecent();
           }}
           onKeyDown={(e) => e.key === 'Enter' && runSearch()}
-          placeholder='Search by title or grade level, e.g. "Algebra" or "High School"'
+          placeholder={t('Search by title or grade level, e.g. "Algebra" or "High School"')}
           className="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-focus-primary"
         />
         <button
           onClick={runSearch}
           disabled={searching || !queryText.trim()}
-          title="Search"
+          title={t('Search')}
           className="px-4 bg-focus-primary text-white rounded-xl disabled:opacity-50 flex items-center justify-center"
         >
           {searching ? <Skeleton className="h-4 w-4 rounded-full" /> : <Search className="w-4 h-4" />}
@@ -499,7 +502,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
       )}
 
       {activeTab === 'browse' && (loadingRecent || searching) && (
-        <div className="space-y-3 py-2" role="status" aria-label="Loading shared materials">
+        <div className="space-y-3 py-2" role="status" aria-label={t('Loading shared materials')}>
           {[0, 1, 2].map((item) => (
             <div key={item} className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
               <Skeleton className="h-4 w-2/3 rounded-md" />
@@ -520,9 +523,9 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
             </span>
             <p className="text-xs text-slate-400 max-w-[85%]">
               {searched ? (
-                <>No matches for &ldquo;{queryText}&rdquo; — try a different grade or subject, or share one yourself.</>
+                <>{t('No matches for “{{query}}” — try a different grade or subject, or share one yourself.', { query: queryText })}</>
               ) : (
-                'Nothing shared yet — be the first to post a study material.'
+                t('Nothing shared yet — be the first to post a study material.')
               )}
             </p>
           </div>
@@ -537,7 +540,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
                 <button
                   type="button"
                   onClick={() => setConfirmingDeleteId(material.id)}
-                  title="Delete this post"
+                  title={t('Delete this post')}
                   className="shrink-0 px-3 text-slate-300 hover:text-red-500 transition"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -547,7 +550,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
                   type="button"
                   onClick={() => void toggleSave(material)}
                   disabled={togglingSaveId === material.id}
-                  title={savedIds.has(material.id) ? 'Remove from Shared with me' : 'Save to Shared with me'}
+                  title={savedIds.has(material.id) ? t('Remove from Shared with me') : t('Save to Shared with me')}
                   className={`shrink-0 px-3 transition disabled:opacity-50 ${
                     savedIds.has(material.id) ? 'text-focus-primary' : 'text-slate-300 hover:text-focus-primary'
                   }`}
@@ -562,7 +565,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
 
               const confirmRow = confirming ? (
                 <div className="flex items-center justify-between gap-2 px-3 py-2 bg-red-50 dark:bg-red-950/30 border-t border-red-100 dark:border-red-900/40">
-                  <span className="text-[0.6875rem] font-bold text-red-600 dark:text-red-400">Delete this post?</span>
+                  <span className="text-[0.6875rem] font-bold text-red-600 dark:text-red-400">{t('Delete this post?')}</span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
@@ -570,7 +573,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
                       disabled={busy}
                       className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 dark:text-slate-300 disabled:opacity-50"
                     >
-                      <X className="w-3 h-3" /> Cancel
+                      <X className="w-3 h-3" /> {t('Cancel')}
                     </button>
                     <button
                       type="button"
@@ -579,7 +582,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
                       className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold text-white bg-red-500 disabled:opacity-50"
                     >
                       {busy ? <Skeleton className="h-3 w-3 rounded-full" /> : <Check className="w-3 h-3" />}
-                      {busy ? 'Deleting…' : 'Confirm'}
+                      {busy ? t('Deleting…') : t('Confirm')}
                     </button>
                   </div>
                 </div>
@@ -597,7 +600,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
         ))}
 
       {activeTab === 'saved' && loadingSaved && (
-        <div className="space-y-3 py-2" role="status" aria-label="Loading saved materials">
+        <div className="space-y-3 py-2" role="status" aria-label={t('Loading saved materials')}>
           {[0, 1, 2].map((item) => (
             <div key={item} className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
               <Skeleton className="h-4 w-1/2 rounded-md" />
@@ -615,7 +618,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
               <Heart className="w-4 h-4 text-slate-300 dark:text-slate-600" />
             </span>
             <p className="text-xs text-slate-400 max-w-[85%]">
-              Nothing saved yet — tap the heart on anything in Browse to keep it here.
+              {t('Nothing saved yet — tap the heart on anything in Browse to keep it here.')}
             </p>
           </div>
         ) : (
@@ -632,7 +635,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
                       type="button"
                       onClick={() => void removeSaved(material)}
                       disabled={removing}
-                      title="Remove from Shared with me"
+                      title={t('Remove from Shared with me')}
                       className="shrink-0 px-3 text-slate-300 hover:text-red-500 transition disabled:opacity-50"
                     >
                       {removing ? <Skeleton className="h-3.5 w-3.5 rounded-full" /> : <X className="w-3.5 h-3.5" />}
@@ -664,7 +667,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
             onReportMaterial
               ? () => {
                   void onReportMaterial(preview.material, 'inappropriate_or_broken');
-                  showToast('Thanks — we\u2019ll take a look');
+                  showToast(t('Thanks — we’ll take a look'));
                   setPreview(null);
                 }
               : undefined
@@ -680,7 +683,7 @@ function MaterialsHubInner({ currentUserId, defaultGradeLevel, onError, onStudyA
           onDone={() => {
             onStudyActivity();
             setShowSubmit(false);
-            showToast('Material shared');
+            showToast(t('Material shared'));
             // Show the student's own material immediately rather than
             // requiring them to search for it — reload whichever list is
             // currently active.
@@ -747,6 +750,7 @@ function MaterialPreviewModal({
   onToggleSave: () => void;
   onReport?: () => void;
 }) {
+  const { language, t } = useLanguage();
   const visual = getFileVisual(material);
   const uploaderName = getUploaderName(material);
   const uploadedAt = getUploadedAt(material);
@@ -754,7 +758,7 @@ function MaterialPreviewModal({
   const unfamiliarHost = !!host && !isKnownHost(host);
 
   return (
-    <Modal onClose={onClose} title="Preview before you open it">
+    <Modal onClose={onClose} title={t('Preview before you open it')}>
       <div className="flex items-start gap-3">
         <span className={`shrink-0 w-11 h-11 rounded-xl flex items-center justify-center overflow-hidden ${visual.bg}`}>
           {material.kind === 'file' && material.fileType?.startsWith('image/') ? (
@@ -796,7 +800,7 @@ function MaterialPreviewModal({
         <div className="min-w-0 flex-1">
           <p className="text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 truncate">{uploaderName}</p>
           <p className="text-[0.625rem] text-slate-400">
-            {uploadedAt ? formatRelativeTime(uploadedAt) : 'Shared with the class'}
+            {uploadedAt ? formatRelativeTime(uploadedAt, language) : t('Shared with the class')}
             {material.kind === 'file' && material.fileSizeBytes ? ` · ${formatSize(material.fileSizeBytes)}` : ''}
           </p>
         </div>
@@ -812,8 +816,8 @@ function MaterialPreviewModal({
         >
           <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span>
-            Opens <span className="font-bold">{host}</span> in a new tab.
-            {unfamiliarHost && " We don't recognize this site — only open it if you trust who shared it."}
+            {t('Opens')} <span className="font-bold">{host}</span> {t('in a new tab.')}
+            {unfamiliarHost && ` ${t("We don't recognize this site — only open it if you trust who shared it.")}`}
           </span>
         </div>
       )}
@@ -824,7 +828,7 @@ function MaterialPreviewModal({
             type="button"
             onClick={onToggleSave}
             disabled={savingBusy}
-            title={saved ? 'Remove from Shared with me' : 'Save to Shared with me'}
+            title={saved ? t('Remove from Shared with me') : t('Save to Shared with me')}
             className={`flex items-center justify-center px-4 rounded-2xl transition disabled:opacity-50 ${
               saved ? 'bg-focus-primary/10 text-focus-primary' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
             }`}
@@ -838,7 +842,7 @@ function MaterialPreviewModal({
           className="flex-1 py-3 bg-focus-primary text-white text-xs font-bold rounded-2xl flex items-center justify-center gap-1.5"
         >
           {material.kind === 'file' ? <FileText className="w-3.5 h-3.5" /> : <ExternalLink className="w-3.5 h-3.5" />}
-          {material.kind === 'file' ? 'Download' : 'Open link'}
+          {material.kind === 'file' ? t('Download') : t('Open link')}
         </button>
       </div>
 
@@ -848,7 +852,7 @@ function MaterialPreviewModal({
           onClick={onReport}
           className="w-full text-center text-[0.625rem] text-slate-400 hover:text-red-500 transition pt-1"
         >
-          Report a problem with this material
+          {t('Report a problem with this material')}
         </button>
       )}
     </Modal>
@@ -870,6 +874,7 @@ function SubmitMaterialModal({
   onDone: () => void;
   onError: (msg: string) => void;
 }) {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<SubmitMode>('link');
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
@@ -917,14 +922,14 @@ function SubmitMaterialModal({
       onDone();
     } catch (err) {
       console.error('Failed to share material', err);
-      onError(err instanceof Error ? err.message : "Couldn't share that material — please try again.");
+      onError(err instanceof Error ? err.message : t("Couldn't share that material — please try again."));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Modal onClose={onClose} title="Share a study material">
+    <Modal onClose={onClose} title={t('Share a study material')}>
       <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
         <button
           type="button"
@@ -933,7 +938,7 @@ function SubmitMaterialModal({
             mode === 'link' ? 'bg-white dark:bg-slate-900 text-focus-primary shadow-sm' : 'text-slate-500 dark:text-slate-400'
           }`}
         >
-          <Link2 className="w-3.5 h-3.5" /> Link
+          <Link2 className="w-3.5 h-3.5" /> {t('Link')}
         </button>
         <button
           type="button"
@@ -942,23 +947,23 @@ function SubmitMaterialModal({
             mode === 'file' ? 'bg-white dark:bg-slate-900 text-focus-primary shadow-sm' : 'text-slate-500 dark:text-slate-400'
           }`}
         >
-          <Upload className="w-3.5 h-3.5" /> Upload file
+          <Upload className="w-3.5 h-3.5" /> {t('Upload file')}
         </button>
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Title</label>
+        <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Title')}</label>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="e.g. Chapter 7 study guide — Cell Biology"
+          placeholder={t('e.g. Chapter 7 study guide — Cell Biology')}
           className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-focus-primary"
         />
       </div>
 
       {mode === 'link' ? (
         <div className="space-y-1.5">
-          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">URL</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('URL')}</label>
           <input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
@@ -968,7 +973,7 @@ function SubmitMaterialModal({
         </div>
       ) : (
         <div className="space-y-1.5">
-          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">File</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('File')}</label>
           <input
             type="file"
             accept={MATERIAL_ACCEPTED_FILE_TYPES}
@@ -989,21 +994,21 @@ function SubmitMaterialModal({
                 <span className="block text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{file.name}</span>
                 <span className={`block text-[0.625rem] ${fileTooBig ? 'text-red-500 font-bold' : 'text-slate-400'}`}>
                   {(file.size / (1024 * 1024)).toFixed(1)}MB
-                  {fileTooBig && ` — too big, max ${capMb}MB. Try a link instead.`}
+                  {fileTooBig && ` — ${t('too big, max {{size}}MB. Try a link instead.', { size: capMb })}`}
                 </span>
               </span>
             </div>
           ) : (
-            <p className="text-[0.625rem] text-slate-400">Images, video, PDFs, or docs — up to {capMb}MB.</p>
+            <p className="text-[0.625rem] text-slate-400">{t('Images, video, PDFs, or docs — up to {{size}}MB.', { size: capMb })}</p>
           )}
           <p className="text-[0.625rem] text-slate-400">
-            Downloaded to auto-delete after ~75 days to keep storage low — others can still save a copy in the meantime.
+            {t('Uploaded files are automatically deleted after about 75 days to keep storage low — others can still save a copy in the meantime.')}
           </p>
         </div>
       )}
 
       <div className="space-y-1.5">
-        <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Grade level</label>
+        <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Grade level')}</label>
         <select
           value={gradeLevel}
           onChange={(e) => setGradeLevel(e.target.value)}
@@ -1018,27 +1023,27 @@ function SubmitMaterialModal({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">Subject/topic (optional)</label>
+        <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('Subject/topic (optional)')}</label>
         <input
           value={subjectTag}
           onChange={(e) => setSubjectTag(e.target.value)}
-          placeholder="e.g. Algebra 1"
+          placeholder={t('e.g. Algebra 1')}
           className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-focus-primary"
         />
       </div>
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">What is this material?</label>
+          <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wide">{t('What is this material?')}</label>
           <span className={`text-[0.625rem] font-bold ${overWordLimit ? 'text-red-500' : 'text-slate-400'}`}>
-            {wordCount}/{MATERIAL_DESCRIPTION_MAX_WORDS} words
+            {t('{{count}} words', { count: wordCount })}/{MATERIAL_DESCRIPTION_MAX_WORDS} {t('words')}
           </span>
         </div>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={3}
-          placeholder="e.g. Practice problems and answer key covering photosynthesis and cell respiration."
+          placeholder={t('e.g. Practice problems and answer key covering photosynthesis and cell respiration.')}
           className={`w-full bg-slate-50 dark:bg-slate-800 border rounded-xl p-3 text-xs text-slate-700 dark:text-slate-200 outline-none resize-none ${
             overWordLimit ? 'border-red-400' : 'border-slate-200 dark:border-slate-700 focus:border-focus-primary'
           }`}
@@ -1047,14 +1052,14 @@ function SubmitMaterialModal({
 
       <div className="flex gap-2.5">
         <button onClick={onClose} className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold rounded-2xl">
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           onClick={submit}
           disabled={!canSubmit || busy}
           className="flex-1 py-3 bg-focus-primary text-white text-xs font-bold rounded-2xl disabled:opacity-50"
         >
-          {busy ? (mode === 'file' ? 'Uploading…' : 'Sharing…') : 'Share'}
+          {busy ? (mode === 'file' ? t('Uploading…') : t('Sharing…')) : t('Share')}
         </button>
       </div>
     </Modal>

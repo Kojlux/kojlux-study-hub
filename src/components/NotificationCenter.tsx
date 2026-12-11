@@ -5,6 +5,7 @@ import {
   Mail, Palette, Settings, ShieldCheck, Trash2, UserRound,
 } from 'lucide-react';
 import { NotificationItem } from '../types';
+import { useLanguage } from '../context/LanguageContext';
 
 export type NotificationPanel = 'notifications' | 'calendar' | 'settings';
 
@@ -69,6 +70,7 @@ export default function NotificationCenter({
   onMarkAllRead,
   onClose,
 }: Props) {
+  const { language, t } = useLanguage();
   const [tab, setTab] = useState<'activity' | 'news'>('activity');
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -78,26 +80,26 @@ export default function NotificationCenter({
         <header className="sticky top-0 z-10 bg-focus-bg/90 dark:bg-slate-950/90 backdrop-blur-md px-5 pt-6 pb-3 flex items-center gap-3">
           <button
             onClick={onClose}
-            aria-label="Back"
+            aria-label={t('Back')}
             className="shrink-0 w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center"
           >
             <ArrowLeft className="w-4 h-4 text-slate-500 dark:text-slate-400" />
           </button>
           <h1 className="flex-1 text-sm font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
-            {PANELS.find((item) => item.key === panel)?.label}
+            {t(PANELS.find((item) => item.key === panel)?.label ?? '')}
           </h1>
           {panel === 'notifications' && tab === 'activity' && unreadCount > 0 && (
             <button
               onClick={onMarkAllRead}
               className="shrink-0 flex items-center gap-1.5 text-[0.6875rem] font-bold text-focus-primary"
             >
-              <CheckCheck className="w-3.5 h-3.5" /> Mark all read
+              <CheckCheck className="w-3.5 h-3.5" /> {t('Mark all read')}
             </button>
           )}
         </header>
 
         <nav
-          aria-label="Notification center sections"
+          aria-label={t('Notification center sections')}
           className="px-5 pb-4"
         >
           <div className="flex rounded-2xl bg-slate-100 p-1 dark:bg-slate-900">
@@ -108,7 +110,7 @@ export default function NotificationCenter({
                   key={key}
                   type="button"
                   onClick={() => onPanelChange(key)}
-                  aria-label={key === 'notifications' && unreadCount > 0 ? `${label}, ${unreadCount} unread` : label}
+                  aria-label={key === 'notifications' && unreadCount > 0 ? t('{{label}}, {{count}} unread', { label: t(label), count: unreadCount }) : t(label)}
                   aria-current={active ? 'page' : undefined}
                   className={`relative flex min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-1 py-3 text-[0.625rem] font-semibold transition sm:gap-2 sm:text-xs ${
                     active
@@ -117,7 +119,7 @@ export default function NotificationCenter({
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" strokeWidth={active ? 2.1 : 1.8} aria-hidden />
-                  <span className="truncate">{label}</span>
+                  <span className="truncate">{t(label)}</span>
                   {key === 'notifications' && unreadCount > 0 && (
                     <span
                       aria-hidden="true"
@@ -144,7 +146,7 @@ export default function NotificationCenter({
                       : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
-                  {nextTab === 'activity' ? 'Activity' : 'News'}
+                  {nextTab === 'activity' ? t('Activity') : t('News')}
                 </button>
               ))}
             </div>
@@ -169,11 +171,11 @@ export default function NotificationCenter({
                   <Icon className="w-4 h-4 text-focus-primary" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">{title}</h2>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{body}</p>
+                  <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">{t(title)}</h2>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t(body)}</p>
                   {href && (
                     <a href={href} className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-focus-primary">
-                      <Mail className="w-3.5 h-3.5" /> Email support
+                      <Mail className="w-3.5 h-3.5" /> {t('Email support')}
                     </a>
                   )}
                 </div>
@@ -195,19 +197,19 @@ export default function NotificationCenter({
                   <NotificationIcon type={item.type} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-slate-700 dark:text-slate-200">{item.title}</p>
-                  <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{item.body}</p>
-                  <p className="text-[0.625rem] text-slate-400 mt-1">{new Date(item.createdAt).toLocaleString()}</p>
+                  <p className="text-xs font-bold text-slate-700 dark:text-slate-200">{t(item.title)}</p>
+                  <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{t(item.body)}</p>
+                  <p className="text-[0.625rem] text-slate-400 mt-1">{new Date(item.createdAt).toLocaleString(language)}</p>
                   {item.type === 'quiz_resume' && (
                     <div className="flex items-center gap-4 mt-3">
                       <button onClick={() => onSelect(item)} className="text-xs font-bold text-focus-primary">
-                        Resume quiz
+                        {t('Resume quiz')}
                       </button>
                       <button
                         onClick={() => onDeletePausedQuiz(item)}
                         className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-rose-500"
                       >
-                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                        <Trash2 className="w-3.5 h-3.5" /> {t('Delete')}
                       </button>
                     </div>
                   )}
@@ -216,7 +218,7 @@ export default function NotificationCenter({
                 {item.type !== 'quiz_resume' && (
                   <button
                     onClick={() => onSelect(item)}
-                    aria-label={`Open ${item.title}`}
+                    aria-label={t('Open {{title}}', { title: t(item.title) })}
                     className="absolute inset-0 w-full h-full opacity-0"
                   />
                 )}
@@ -232,13 +234,14 @@ export default function NotificationCenter({
 }
 
 function EmptyNotifications() {
+  const { t } = useLanguage();
   return (
     <div className="flex flex-col items-center justify-center text-center gap-2.5 py-20">
       <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center">
         <BellOff className="w-5 h-5 text-slate-300 dark:text-slate-600" />
       </div>
       <p className="text-xs font-semibold text-slate-400 max-w-[85%]">
-        You're all caught up — nothing here yet.
+        {t("You're all caught up — nothing here yet.")}
       </p>
     </div>
   );

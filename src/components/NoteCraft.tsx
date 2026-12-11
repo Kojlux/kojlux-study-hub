@@ -25,6 +25,7 @@ import { MathText } from './blocks/Latex';
 import { renderStructuredContentToPdf } from '../lib/pdfStructuredContent';
 import { sanitizeForPdf } from '../lib/pdfTextSanitizer';
 import Skeleton from './Skeleton';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Props {
   gradeLevel: string;
@@ -53,6 +54,7 @@ export default function NoteCraft({
   onError,
   onCreateQuizFromSummary,
 }: Props) {
+  const { t } = useLanguage();
   const [file, setFile] = useState<StudyFile | null>(null);
   const [textInput, setTextInput] = useState('');
   // See TopicPicker.tsx for why this replaced the old length/punctuation
@@ -128,7 +130,7 @@ export default function NoteCraft({
   const handleFile = (selected: File) => {
     const kind = classifyStudyFile(selected);
     if (!kind) {
-      onError("That file type isn't supported yet — try a photo, PDF, or video.");
+      onError(t("That file type isn't supported yet — try a photo, PDF, or video."));
       return;
     }
     const reader = new FileReader();
@@ -138,7 +140,7 @@ export default function NoteCraft({
 
   const handleSummarizeClick = () => {
     if (!file && !textInput.trim()) {
-      onError('Add a photo, PDF, video, or describe a topic / paste notes first.');
+      onError(t('Add a photo, PDF, video, or describe a topic / paste notes first.'));
       return;
     }
     summarize();
@@ -146,7 +148,7 @@ export default function NoteCraft({
 
   const summarize = async () => {
     if (!file && !textInput.trim()) {
-      onError('Add a photo, PDF, video, or describe a topic / paste notes first.');
+      onError(t('Add a photo, PDF, video, or describe a topic / paste notes first.'));
       return;
     }
     onFocusModeChange(true);
@@ -249,7 +251,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
     } catch (err) {
       console.error(err);
       onFocusModeChange(false);
-      onError('Could not summarize that material. Try a clearer file or more text.');
+      onError(t('Could not summarize that material. Try a clearer file or more text.'));
     } finally {
       setLoading(false);
     }
@@ -348,7 +350,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
               className={`${ui.section} ${firstStudyGuideStep === 'source' ? 'first-study-guide-target' : ''}`}
               data-first-study-guide={firstStudyGuideStep === 'source' ? 'true' : undefined}
             >
-              <span className={ui.eyebrow}>Source</span>
+              <span className={ui.eyebrow}>{t('Source')}</span>
               <div className={ui.dropzone}>
                 {file ? (
                   <div className="space-y-3">
@@ -366,21 +368,21 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
                       </div>
                     )}
                     <button type="button" onClick={() => setFile(null)} className={ui.link}>
-                      Remove file
+                      {t('Remove file')}
                     </button>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     <Upload className="w-7 h-7 mx-auto text-slate-900 dark:text-slate-400" strokeWidth={1.5} />
-                    <p className="text-sm font-medium text-slate-900 dark:text-slate-400 leading-relaxed">Add a photo, PDF, or video of your notes or textbook page</p>
+                    <p className="text-sm font-medium text-slate-900 dark:text-slate-400 leading-relaxed">{t('Add a photo, PDF, or video of your notes or textbook page')}</p>
                   </div>
                 )}
                 <div className={ui.btnGroup}>
                   <button type="button" onClick={() => uploadInputRef.current?.click()} className={ui.btnCell}>
-                    <Upload className="w-3.5 h-3.5" /> Upload file
+                    <Upload className="w-3.5 h-3.5" /> {t('Upload file')}
                   </button>
                   <button type="button" onClick={() => cameraInputRef.current?.click()} className={ui.btnCell}>
-                    <Camera className="w-3.5 h-3.5" /> Take photo
+                    <Camera className="w-3.5 h-3.5" /> {t('Take photo')}
                   </button>
                 </div>
                 {/* Upload from files — image, PDF, or video; no capture attribute so mobile browsers offer the full picker, not just the camera */}
@@ -419,12 +421,13 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
             </section>
 
             <section className={ui.section}>
-              <span className={ui.eyebrow}>Detail level</span>
+              <span className={ui.eyebrow}>{t('Detail level')}</span>
               <SegmentedTrack
-                label="Detail level"
+                label={t('Detail level')}
                 options={['concise', 'standard', 'thorough'] as const}
                 value={detailLevel}
                 onChange={setDetailLevel}
+                renderOption={(option) => t(option[0].toUpperCase() + option.slice(1))}
               />
             </section>
           </div>
@@ -436,7 +439,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
             data-first-study-guide={firstStudyGuideStep === 'generate' ? 'true' : undefined}
           >
             {loading ? <Skeleton className="h-4 w-4 shrink-0 rounded-full" /> : <Sparkles className="w-4 h-4 shrink-0" />}
-            <span className="leading-none">{loading ? 'Summarizing…' : 'Summarize'}</span>
+            <span className="leading-none">{loading ? t('Summarizing…') : t('Summarize')}</span>
           </button>
         </div>
       )}
@@ -448,10 +451,10 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
           {!isFocusMode && (
             <div className="flex items-center gap-5 shrink-0 pt-2 print:hidden">
               <button onClick={exportPdf} className={ui.link}>
-                <Printer className="w-3.5 h-3.5" /> PDF
+                <Printer className="w-3.5 h-3.5" /> {t('PDF')}
               </button>
               <button onClick={resetNotes} className={ui.link}>
-                <RefreshCw className="w-3.5 h-3.5" /> New
+                <RefreshCw className="w-3.5 h-3.5" /> {t('New')}
               </button>
             </div>
           )}
@@ -459,7 +462,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
 
           <div className="space-y-3">
             <section className={ui.tile}>
-              <span className={ui.eyebrow}>Overview</span>
+              <span className={ui.eyebrow}>{t('Overview')}</span>
               <MathText text={summaryData.overview} className="block text-sm text-slate-900 dark:text-slate-400 leading-relaxed" />
             </section>
 
@@ -470,7 +473,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
 
             {summaryData.diagramNodes && summaryData.diagramNodes.length > 0 && (
               <section className={ui.tile}>
-                <span className={ui.eyebrow}>Diagram parts to know</span>
+                <span className={ui.eyebrow}>{t('Diagram parts to know')}</span>
                 <div className="flex flex-wrap gap-2">
                   {summaryData.diagramNodes.map((n, i) => (
                     <span key={i} className="inline-flex items-center h-8 px-3 rounded-lg bg-focus-primary/10 text-focus-primary text-[0.625rem] font-bold uppercase tracking-[0.15em]">
@@ -479,14 +482,14 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
                   ))}
                 </div>
                 <p className="text-xs text-slate-900 dark:text-slate-400 leading-relaxed mt-4">
-                  Use these labels to review the main parts of the system.
+                  {t('Use these labels to review the main parts of the system.')}
                 </p>
               </section>
             )}
 
             {summaryData.regions && summaryData.regions.length > 0 && (
               <section className={ui.tile}>
-                <span className={ui.eyebrow}>Places</span>
+                <span className={ui.eyebrow}>{t('Places')}</span>
                 <div className="space-y-2">
                   {summaryData.regions.map((r, i) => (
                     <div key={i} className="text-sm text-slate-900 dark:text-slate-400">
@@ -500,7 +503,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
 
             {summaryData.dataset && summaryData.dataset.series.length > 0 && (
               <section className={`${ui.tile} overflow-x-auto`}>
-                <span className={ui.eyebrow}>Data</span>
+                <span className={ui.eyebrow}>{t('Data')}</span>
                 <table className="text-xs w-full min-w-[70%] border-collapse text-slate-900 dark:text-slate-400">
                   <thead>
                     <tr>
@@ -525,7 +528,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
             )}
 
             <section className={ui.tile}>
-              <span className={ui.eyebrow}>Key points</span>
+              <span className={ui.eyebrow}>{t('Key points')}</span>
               <div className="space-y-3">
                 {summaryData.keyPoints.map((kp, i) => (
                   <div key={i} className="flex items-start gap-3 text-sm text-slate-900 dark:text-slate-400 leading-relaxed">
@@ -538,7 +541,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
 
             {summaryData.glossary?.length > 0 && (
               <section className={ui.tile}>
-                <span className={ui.eyebrow}>Glossary</span>
+                <span className={ui.eyebrow}>{t('Glossary')}</span>
                 <div className="space-y-3">
                   {summaryData.glossary.map((g, i) => (
                     <div key={i} className="text-sm text-slate-900 dark:text-slate-400 leading-relaxed">
@@ -553,7 +556,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
 
           {!isFocusMode && <div className="rounded-2xl bg-focus-primary/5 p-5 flex items-center gap-3 print:hidden">
             <BookOpenCheck className="w-5 h-5 text-focus-primary shrink-0" />
-            <p className="text-xs text-slate-900 dark:text-slate-400">Key points added to <span className="font-bold">Review</span> for spaced repetition.</p>
+            <p className="text-xs text-slate-900 dark:text-slate-400">{t('Key points added to Review for spaced repetition.')}</p>
           </div>}
 
           <button
@@ -563,13 +566,13 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
             <span className="flex items-center gap-3 min-w-0">
               <ClipboardCheck className="w-5 h-5 text-focus-primary shrink-0" />
               <span>
-                <span className="block text-sm font-bold text-slate-900 dark:text-slate-400">Create a quiz from these notes</span>
+                <span className="block text-sm font-bold text-slate-900 dark:text-slate-400">{t('Create a quiz from these notes')}</span>
                 <span className="block text-xs text-slate-900 dark:text-slate-400 mt-0.5">
-                  {isFocusMode ? 'End this session and generate a quiz from your summary.' : 'Generate a quiz using this summary.'}
+                  {isFocusMode ? t('End this session and generate a quiz from your summary.') : t('Generate a quiz using this summary.')}
                 </span>
               </span>
             </span>
-            <span className="text-[0.625rem] font-bold uppercase tracking-[0.2em] text-focus-primary shrink-0">Create quiz</span>
+            <span className="text-[0.625rem] font-bold uppercase tracking-[0.2em] text-focus-primary shrink-0">{t('Create quiz')}</span>
           </button>
         </div>
       )}
@@ -578,7 +581,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
           onClick={resetNotes}
           className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-focus-primary px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-focus-primary/30"
         >
-          <CircleStop className="w-4 h-4" /> End
+          <CircleStop className="w-4 h-4" /> {t('End')}
         </button>
       )}
     </div>

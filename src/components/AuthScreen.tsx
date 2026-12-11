@@ -16,6 +16,8 @@ import { ArrowLeft, ArrowRight, AlertCircle, BookOpen, Layers, Library, ListChec
 import { auth, db } from '../firebase';
 import { GRADE_LEVEL_OPTIONS } from '../constants';
 import { saveLocal, scopedKey } from '../lib/storage';
+import { useLanguage } from '../context/LanguageContext';
+import LanguageSelect from './LanguageSelect';
 import './AuthScreen.css';
 import './AuthBackground.css';
 
@@ -25,6 +27,7 @@ interface AuthScreenProps {
 }
 
 export default function AuthScreen({ onBack, onContinueAsGuest }: AuthScreenProps) {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<'signin' | 'register'>('signin');
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
@@ -68,7 +71,7 @@ export default function AuthScreen({ onBack, onContinueAsGuest }: AuthScreenProp
           } finally {
             await signOut(auth);
           }
-          setVerificationNotice(`We sent a verification link to ${email.trim()}. Verify your inbox, then sign in again.`);
+          setVerificationNotice(t('We sent a verification link to {{email}}. Verify your inbox, then sign in again.', { email: email.trim() }));
           return;
         }
       } else {
@@ -91,7 +94,7 @@ export default function AuthScreen({ onBack, onContinueAsGuest }: AuthScreenProp
           throw registrationError;
         }
         await signOut(auth);
-        setVerificationNotice(`We sent a verification link to ${emailAddress}. Verify your inbox, then sign in to finish creating your account.`);
+        setVerificationNotice(t('We sent a verification link to {{email}}. Verify your inbox, then sign in to finish creating your account.', { email: emailAddress }));
       }
     } catch (err: any) {
       setError(humanizeAuthError(err?.code || err?.message || 'Something went wrong.'));
@@ -129,7 +132,7 @@ export default function AuthScreen({ onBack, onContinueAsGuest }: AuthScreenProp
       const code = getAuthErrorCode(err);
       setGoogleError(
         code.includes('popup-closed-by-user') || code.includes('cancelled-popup-request')
-          ? 'Google sign-in was closed before it finished. Choose Continue with Google to try again.'
+          ? t('Google sign-in was closed before it finished. Choose Continue with Google to try again.')
           : humanizeAuthError(code)
       );
     } finally {
@@ -142,7 +145,7 @@ export default function AuthScreen({ onBack, onContinueAsGuest }: AuthScreenProp
     setError(null);
     setResetSent(false);
     if (!address) {
-      setError('Enter your email address first, then choose Forgot password.');
+      setError(t('Enter your email address first, then choose Forgot password.'));
       return;
     }
     setBusy(true);
@@ -190,42 +193,43 @@ export default function AuthScreen({ onBack, onContinueAsGuest }: AuthScreenProp
           <section className="auth-card">
             <div className="auth-card__mobile-brand">
               <img src={`${import.meta.env.BASE_URL}icon.png`} alt="" />
-              <span>Kojlux Study Hub</span>
+              <span>{t('Kojlux Study Hub')}</span>
             </div>
-            <p className="auth-card__eyebrow">{mode === 'signin' ? 'WELCOME BACK' : 'YOUR STUDY SPACE AWAITS'}</p>
-            <h2>{mode === 'signin' ? 'Good to see you.' : 'Let’s get started.'}</h2>
+            <div className="mb-4 flex justify-end"><LanguageSelect compact /></div>
+            <p className="auth-card__eyebrow">{mode === 'signin' ? t('WELCOME BACK') : t('YOUR STUDY SPACE AWAITS')}</p>
+            <h2>{mode === 'signin' ? t('Good to see you.') : t('Let’s get started.')}</h2>
             <p className="auth-card__intro">
-              {mode === 'signin' ? 'Sign in to pick up where you left off.' : 'Create your account and keep your learning in sync.'}
+              {mode === 'signin' ? t('Sign in to pick up where you left off.') : t('Create your account and keep your learning in sync.')}
             </p>
 
             <button type="button" onClick={handleGoogleSignIn} disabled={busy} className="auth-google-button">
               <span aria-hidden="true" className="auth-google-button__g">G</span>
-              {busy ? 'Connecting to Google…' : 'Continue with Google'}
+              {busy ? t('Connecting to Google…') : t('Continue with Google')}
             </button>
             {googleError && (
               <p role="alert" className="auth-notice auth-notice--error auth-google-error">
                 <AlertCircle size={16} /> {googleError}
               </p>
             )}
-            <div className="auth-divider"><span>or continue with email</span></div>
+            <div className="auth-divider"><span>{t('or continue with email')}</span></div>
 
             <form onSubmit={handleSubmit} className="auth-form">
               {mode === 'register' && (
                 <label className="auth-field">
-                  <span>Your name</span>
+                  <span>{t('Your name')}</span>
                   <span className="auth-field__control">
                     <UserRound size={17} aria-hidden="true" />
                     <input
                       autoComplete="name"
                       value={username}
                       onChange={(event) => setUsername(event.target.value)}
-                      placeholder="How should we address you?"
+                      placeholder={t('How should we address you?')}
                     />
                   </span>
                 </label>
               )}
               <label className="auth-field">
-                <span>Email address</span>
+                <span>{t('Email address')}</span>
                 <span className="auth-field__control">
                   <Mail size={17} aria-hidden="true" />
                   <input
@@ -240,10 +244,10 @@ export default function AuthScreen({ onBack, onContinueAsGuest }: AuthScreenProp
               </label>
               <label className="auth-field">
                 <span className="auth-field__label">
-                  Password
+                  {t('Password')}
                   {mode === 'signin' && (
                     <button type="button" onClick={handlePasswordReset} disabled={busy} className="auth-forgot">
-                      Forgot password?
+                      {t('Forgot password?')}
                     </button>
                   )}
                 </span>
@@ -256,13 +260,13 @@ export default function AuthScreen({ onBack, onContinueAsGuest }: AuthScreenProp
                     minLength={6}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder={mode === 'signin' ? 'Enter your password' : 'At least 6 characters'}
+                    placeholder={mode === 'signin' ? t('Enter your password') : t('At least 6 characters')}
                   />
                 </span>
               </label>
               {mode === 'register' && (
                 <label className="auth-field">
-                  <span>Grade level</span>
+                  <span>{t('Grade level')}</span>
                   <select value={gradeLevel} onChange={(event) => setGradeLevel(event.target.value)}>
                     {GRADE_LEVEL_OPTIONS.map((level) => <option key={level} value={level}>{level}</option>)}
                   </select>
@@ -270,7 +274,7 @@ export default function AuthScreen({ onBack, onContinueAsGuest }: AuthScreenProp
               )}
               {resetSent && (
                 <p role="status" className="auth-notice auth-notice--success">
-                  Password reset email sent. Check your inbox.
+                  {t('Password reset email sent. Check your inbox.')}
                 </p>
               )}
               {verificationNotice && <p role="status" className="auth-notice auth-notice--success">{verificationNotice}</p>}
@@ -280,13 +284,13 @@ export default function AuthScreen({ onBack, onContinueAsGuest }: AuthScreenProp
                 </p>
               )}
               <button type="submit" disabled={busy} className="auth-submit">
-                {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+                {busy ? t('Please wait…') : mode === 'signin' ? t('Sign in') : t('Create account')}
                 {!busy && <ArrowRight size={17} />}
               </button>
             </form>
 
             <p className="auth-card__switch">
-              {mode === 'signin' ? 'New to Kojlux?' : 'Already have an account?'}{' '}
+              {mode === 'signin' ? t('New to Kojlux?') : t('Already have an account?')}{' '}
               <button
                 type="button"
                 disabled={busy}
@@ -297,15 +301,15 @@ export default function AuthScreen({ onBack, onContinueAsGuest }: AuthScreenProp
                   setVerificationNotice(null);
                 }}
               >
-                {mode === 'signin' ? 'Create an account' : 'Sign in'}
+                {mode === 'signin' ? t('Create an account') : t('Sign in')}
               </button>
             </p>
             <div className="auth-card__guest">
-              <span>Just looking to study?</span>
-              <button type="button" onClick={onContinueAsGuest} disabled={busy}>Continue as a guest</button>
+              <span>{t('Just looking to study?')}</span>
+              <button type="button" onClick={onContinueAsGuest} disabled={busy}>{t('Continue as a guest')}</button>
             </div>
             <p className="auth-card__privacy">
-              Your work stays private. <a href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy policy</a>
+              {t('Your work stays private.')} <a href={`${import.meta.env.BASE_URL}privacy.html`}>{t('Privacy policy')}</a>
             </p>
           </section>
         </main>

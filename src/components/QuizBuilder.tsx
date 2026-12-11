@@ -29,6 +29,7 @@ import { MathText } from './blocks/Latex';
 import { renderStructuredContentToPdf } from '../lib/pdfStructuredContent';
 import { sanitizeForPdf } from '../lib/pdfTextSanitizer';
 import Skeleton from './Skeleton';
+import { useLanguage } from '../context/LanguageContext';
 
 function formatQuestionVisual(question: QuizQuestion): string[] {
   const visual = question.visual;
@@ -177,6 +178,7 @@ export default function QuizBuilder({
   onAddRecallCards,
   onError,
 }: Props) {
+  const { t } = useLanguage();
   const [file, setFile] = useState<StudyFile | null>(null);
   const [textInput, setTextInput] = useState('');
   // Explicit topic-vs-notes choice from the TopicPicker (see TopicPicker.tsx
@@ -246,7 +248,7 @@ export default function QuizBuilder({
     load.then(async (draft) => {
       if (cancelled || !draft || !draft.quizData) {
         if (resumeDraftId) {
-          onError('That paused quiz could not be found. It may have been deleted.');
+          onError(t('That paused quiz could not be found. It may have been deleted.'));
           onFocusModeChange(false);
           onResumeConsumed();
         }
@@ -310,7 +312,7 @@ export default function QuizBuilder({
   const handleFile = (selected: File) => {
     const kind = classifyStudyFile(selected);
     if (!kind) {
-      onError("That file type isn't supported yet — try a photo, PDF, or video.");
+      onError(t("That file type isn't supported yet — try a photo, PDF, or video."));
       return;
     }
     const reader = new FileReader();
@@ -347,7 +349,7 @@ export default function QuizBuilder({
 
   const handleGenerateClick = () => {
     if (!file && !textInput.trim()) {
-      onError('Add a photo, PDF, video, or describe a topic / paste notes first.');
+      onError(t('Add a photo, PDF, video, or describe a topic / paste notes first.'));
       return;
     }
     generateQuiz();
@@ -356,16 +358,16 @@ export default function QuizBuilder({
   const generateQuiz = async (sourceOverride?: string) => {
     const sourceText = sourceOverride ?? textInput;
     if (!file && !sourceText.trim()) {
-      onError('Add a photo, PDF, video, or describe a topic / paste notes first.');
+      onError(t('Add a photo, PDF, video, or describe a topic / paste notes first.'));
       return;
     }
     const count = questionCount === '' ? 0 : questionCount;
     if (count < 1) {
-      onError("Choose at least 1 question — 0 won't generate a quiz.");
+      onError(t("Choose at least 1 question — 0 won't generate a quiz."));
       return;
     }
     if (count > 15) {
-      onError('Choose no more than 15 questions.');
+      onError(t('Choose no more than 15 questions.'));
       return;
     }
     const nextWorkId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -443,7 +445,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
     } catch (err) {
       console.error(err);
       onFocusModeChange(false);
-      onError('Could not generate a quiz from that material. Try a clearer file or more text.');
+      onError(t('Could not generate a quiz from that material. Try a clearer file or more text.'));
     } finally {
       setLoading(false);
     }
@@ -473,7 +475,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
         lastReminderAt: pausedAt,
       });
       if (!(await loadDraft(key))) {
-        onError('Your quiz could not be saved. Please keep this workspace open and try again.');
+        onError(t('Your quiz could not be saved. Please keep this workspace open and try again.'));
         return;
       }
       await clearDraft(DRAFT_KEY);
@@ -547,8 +549,8 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
         evaluations: allEvaluations,
         overallFeedback:
           score === quizData.questions.length
-            ? 'Perfect score — every one of these will still come back around in Review, spaced out over time, to lock it in.'
-            : 'Nice work. The ones you missed have been queued in Review so you see them again before you forget.',
+            ? t('Perfect score — every one of these will still come back around in Review, spaced out over time, to lock it in.')
+            : t('Nice work. The ones you missed have been queued in Review so you see them again before you forget.'),
       };
       setEvaluation(result);
       onFocusModeChange(false);
@@ -582,7 +584,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
       onAddRecallCards(cards);
     } catch (err) {
       console.error(err);
-      onError('Grading failed — please try submitting again.');
+      onError(t('Grading failed — please try submitting again.'));
     } finally {
       setIsEvaluating(false);
     }
@@ -590,7 +592,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
 
   if (loading) {
     return (
-      <div className="min-h-[100svh] flex items-center justify-center bg-focus-bg px-5 py-10 dark:bg-slate-950" role="status" aria-label="Creating your quiz">
+      <div className="min-h-[100svh] flex items-center justify-center bg-focus-bg px-5 py-10 dark:bg-slate-950" role="status" aria-label={t('Creating your quiz')}>
         <div className="w-full max-w-2xl space-y-5">
           <Skeleton className="h-4 w-28 rounded-md" />
           <Skeleton className="block h-10 w-3/4 rounded-xl" />
@@ -760,7 +762,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
     return (
       <div className={`${WRAP} space-y-6`}>
         <div className="rounded-2xl bg-focus-primary text-white p-6 sm:p-8 shadow-lg shadow-focus-primary/25">
-          <p className="text-[0.625rem] font-bold uppercase tracking-[0.2em] text-white">Score</p>
+          <p className="text-[0.625rem] font-bold uppercase tracking-[0.2em] text-white">{t('Score')}</p>
           <p className="text-6xl font-black tracking-tighter mt-2 tabular-nums">{evaluation.score}/{evaluation.totalQuestions}</p>
           <MathText text={evaluation.overallFeedback ?? ''} className="mt-4 block text-sm text-white leading-relaxed" />
         </div>
@@ -780,17 +782,17 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
                     {q.visual && <EducationalComponents components={[q.visual]} />}
                     {q.parts?.map((part) => (
                       <p key={part.partNumber} className="mt-2 text-xs text-slate-900 dark:text-slate-400">
-                        <span className="font-bold">Part {part.partNumber}: </span>
+                        <span className="font-bold">{t('Part {{part}}:', { part: part.partNumber })} </span>
                         <MathText text={getMultipartAnswers(q, userAnswers[i])[part.partNumber] || '(blank)'} />
                       </p>
                     ))}
-                    {!q.parts?.length && <p className="text-xs text-slate-900 dark:text-slate-400 mt-2">Your answer: <MathText text={formatStudentAnswer(q, userAnswers[i])} /></p>}
+                    {!q.parts?.length && <p className="text-xs text-slate-900 dark:text-slate-400 mt-2">{t('Your answer:')} <MathText text={formatStudentAnswer(q, userAnswers[i])} /></p>}
                     {!ev?.isCorrect && (
                       q.parts?.length ? q.parts.map((part) => (
                         <p key={part.partNumber} className="mt-1 text-xs font-bold text-slate-900 dark:text-slate-400">
-                          Correct part {part.partNumber}: <MathText text={part.correctAnswer} />
+                          {t('Correct part {{part}}:', { part: part.partNumber })} <MathText text={part.correctAnswer} />
                         </p>
-                      )) : <p className="text-xs text-slate-900 dark:text-slate-400 mt-1 font-bold">Correct: <MathText text={q.correctAnswer} /></p>
+                      )) : <p className="text-xs text-slate-900 dark:text-slate-400 mt-1 font-bold">{t('Correct:')} <MathText text={q.correctAnswer} /></p>
                     )}
                     {(ev?.feedback || q.explanation) && (
                       <MathText text={ev?.feedback || q.explanation || ''} className="mt-2 block text-xs italic leading-relaxed text-slate-900 dark:text-slate-400" />
@@ -803,14 +805,14 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
         </div>
         <div className="space-y-4">
           <button onClick={resetQuiz} className={ui.ctaFull}>
-            <RefreshCw className="w-4 h-4 shrink-0" /> <span className="leading-none">New quiz</span>
+            <RefreshCw className="w-4 h-4 shrink-0" />             <span className="leading-none">{t('New quiz')}</span>
           </button>
           <div className={ui.btnGroup}>
             <button onClick={exportPdf} className={ui.btnCell}>
-              <Printer className="w-4 h-4 shrink-0" /> PDF
+              <Printer className="w-4 h-4 shrink-0" /> {t('PDF')}
             </button>
             <button onClick={exportGradedPdf} className={ui.btnCell}>
-              <Printer className="w-4 h-4 shrink-0" /> Print graded work
+              <Printer className="w-4 h-4 shrink-0" /> {t('Print graded work')}
             </button>
           </div>
         </div>
@@ -833,8 +835,8 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
           <button
             onClick={() => void pauseQuiz()}
             disabled={isEvaluating || isPausing}
-            aria-label="Pause and exit quiz"
-            title="Pause and exit"
+            aria-label={t('Pause and exit quiz')}
+            title={t('Pause and exit')}
             className="fixed top-4 right-4 z-20 w-12 h-12 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg flex items-center justify-center text-slate-700 dark:text-slate-100 disabled:opacity-50"
           >
             <Pause className="w-5 h-5" />
@@ -845,16 +847,16 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
         <div>
           <div className="flex items-center justify-between mb-3">
             <span className="text-[0.625rem] font-bold tracking-[0.2em] text-slate-900 dark:text-slate-400 uppercase tabular-nums">
-              Question {currentQ + 1} of {total}
+              {t('Question {{current}} of {{total}}', { current: currentQ + 1, total })}
             </span>
-            <span className="text-[0.625rem] font-medium text-slate-400">Your progress is saved automatically</span>
+            <span className="text-[0.625rem] font-medium text-slate-400">{t('Your progress is saved automatically')}</span>
           </div>
           <div className="flex gap-1">
             {quizData.questions.map((_, i) => (
               <button
                 key={i}
                 onClick={() => setCurrentQ(i)}
-                aria-label={`Go to question ${i + 1}`}
+                aria-label={t('Go to question {{number}}', { number: i + 1 })}
                 className={`h-1.5 flex-1 rounded-full transition-colors duration-150 ${
                   i === currentQ
                     ? 'bg-focus-primary'
@@ -924,7 +926,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
                             [part.partNumber]: event.target.value,
                           }),
                         }))}
-                        placeholder="Type your answer in your own words."
+                        placeholder={t('Type your answer in your own words.')}
                         className={`${ui.fieldSolid} w-full`}
                         rows={3}
                       />
@@ -940,7 +942,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
                           }))}
                           className="rounded-lg bg-focus-primary px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
                         >
-                          Check answer
+                          {t('Check answer')}
                         </button>
                         <button
                           type="button"
@@ -950,11 +952,11 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
                           }))}
                           className="text-xs font-semibold text-focus-primary"
                         >
-                          {visiblePartHints[partKey] ? 'Hide hint' : 'Show hint'}
+                          {visiblePartHints[partKey] ? t('Hide hint') : t('Show hint')}
                         </button>
                         {checkedCorrectly !== undefined && (
                           <p className={`w-full text-sm ${checkedCorrectly ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}`}>
-                            {checkedCorrectly ? 'That’s right.' : part.remediationIfWrong}
+                            {checkedCorrectly ? t('That’s right.') : part.remediationIfWrong}
                           </p>
                         )}
                         {visiblePartHints[partKey] && (
@@ -986,7 +988,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
             <textarea
               value={userAnswers[currentQ] || ''}
               onChange={(e) => setUserAnswers((p) => ({ ...p, [currentQ]: e.target.value }))}
-              placeholder="Type your answer — try to explain it in your own words."
+              placeholder={t('Type your answer — try to explain it in your own words.')}
               className={`${ui.fieldSolid} flex-1`}
               rows={4}
             />
@@ -1000,7 +1002,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
             disabled={currentQ === 0}
             className={`${ui.btn} h-14 px-8 disabled:opacity-40`}
           >
-            Back
+            {t('Back')}
           </button>
           {isLast ? (
             <button
@@ -1009,7 +1011,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
               className={`${ui.cta} flex-1`}
             >
               {isEvaluating ? <Skeleton className="h-4 w-4 shrink-0 rounded-full" /> : <ChevronRight className="w-4 h-4 shrink-0" />}
-              <span className="leading-none">{isEvaluating ? 'Grading…' : allAnswered ? 'Submit quiz' : 'Answer all questions to submit'}</span>
+              <span className="leading-none">{isEvaluating ? t('Grading…') : allAnswered ? t('Submit quiz') : t('Answer all questions to submit')}</span>
             </button>
           ) : (
             <button
@@ -1017,7 +1019,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
               disabled={!currentAnswered}
               className={`${ui.cta} flex-1`}
             >
-              <span className="leading-none">Next</span> <ChevronRight className="w-4 h-4 shrink-0" />
+              <span className="leading-none">{t('Next')}</span> <ChevronRight className="w-4 h-4 shrink-0" />
             </button>
           )}
         </div>
@@ -1033,7 +1035,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
           className={`${ui.section} ${firstStudyGuideStep === 'source' ? 'first-study-guide-target' : ''}`}
           data-first-study-guide={firstStudyGuideStep === 'source' ? 'true' : undefined}
         >
-          <span className={ui.eyebrow}>Source</span>
+          <span className={ui.eyebrow}>{t('Source')}</span>
           <div className={ui.dropzone}>
             {file ? (
               <div className="space-y-3">
@@ -1051,21 +1053,21 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
                   </div>
                 )}
                 <button type="button" onClick={() => setFile(null)} className={ui.link}>
-                  Remove file
+                  {t('Remove file')}
                 </button>
               </div>
             ) : (
               <div className="space-y-3">
                 <Upload className="w-7 h-7 mx-auto text-slate-900 dark:text-slate-400" strokeWidth={1.5} />
-                <p className="text-sm font-medium text-slate-900 dark:text-slate-400 leading-relaxed">Add a photo, PDF, or video of your notes or textbook page</p>
+                <p className="text-sm font-medium text-slate-900 dark:text-slate-400 leading-relaxed">{t('Add a photo, PDF, or video of your notes or textbook page')}</p>
               </div>
             )}
             <div className={ui.btnGroup}>
               <button type="button" onClick={() => uploadInputRef.current?.click()} className={ui.btnCell}>
-                <Upload className="w-3.5 h-3.5" /> Upload file
+                <Upload className="w-3.5 h-3.5" /> {t('Upload file')}
               </button>
               <button type="button" onClick={() => cameraInputRef.current?.click()} className={ui.btnCell}>
-                <Camera className="w-3.5 h-3.5" /> Take photo
+                <Camera className="w-3.5 h-3.5" /> {t('Take photo')}
               </button>
             </div>
             {/* Upload from files — image, PDF, or video; no capture attribute so mobile browsers offer the full picker, not just the camera */}
@@ -1105,7 +1107,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
 
         <section className={`${ui.section} space-y-8`}>
           <div>
-            <span className={ui.eyebrow}>Questions</span>
+            <span className={ui.eyebrow}>{t('Questions')}</span>
             <div className="flex items-center gap-4">
               <input
                 type="range"
@@ -1113,7 +1115,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
                 max={15}
                 value={questionCount === '' ? 5 : Math.min(15, Math.max(3, questionCount))}
                 onChange={(e) => setQuestionCount(Number(e.target.value))}
-                aria-label="Question count slider"
+                aria-label={t('Question count slider')}
                 className={ui.slider}
               />
               <input
@@ -1129,7 +1131,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
                   if (!Number.isNaN(parsed)) setQuestionCount(Math.min(15, Math.max(3, Math.round(parsed))));
                 }}
                 onBlur={() => setQuestionCount((c) => Math.min(15, Math.max(3, c === '' ? 3 : c)))}
-                aria-label="Question count"
+                aria-label={t('Question count')}
                 className="w-14 h-10 shrink-0 text-center text-sm font-bold tabular-nums rounded-xl bg-focus-primary/10 text-focus-primary outline-none transition-all duration-150 focus:ring-2 focus:ring-focus-primary/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </div>
@@ -1137,24 +1139,25 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <span className={ui.eyebrow}>Difficulty</span>
+              <span className={ui.eyebrow}>{t('Difficulty')}</span>
               <SegmentedTrack
-                label="Difficulty"
+                label={t('Difficulty')}
                 options={['easy', 'medium', 'hard'] as const}
                 value={difficulty}
                 onChange={setDifficulty}
+                renderOption={(option) => t(option[0].toUpperCase() + option.slice(1))}
               />
             </div>
             <div>
-              <span className={ui.eyebrow}>Format</span>
+              <span className={ui.eyebrow}>{t('Format')}</span>
               <SegmentedTrack
-                label="Quiz format"
+                label={t('Quiz format')}
                 options={['multiple-choice', 'short-answer'] as const}
                 value={quizType}
                 onChange={setQuizType}
-                renderOption={(t) => (
+                renderOption={(type) => (
                   <span className="text-center leading-tight [overflow-wrap:normal]">
-                    {t === 'multiple-choice' ? 'Multiple choice' : 'Short answer'}
+                    {type === 'multiple-choice' ? t('Multiple choice') : t('Short answer')}
                   </span>
                 )}
               />
@@ -1170,7 +1173,7 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
         data-first-study-guide={firstStudyGuideStep === 'generate' ? 'true' : undefined}
       >
         {loading ? <Skeleton className="h-4 w-4 shrink-0 rounded-full" /> : <Sparkles className="w-4 h-4 shrink-0" />}
-        <span className="leading-none">{loading ? 'Building your quiz…' : 'Generate quiz'}</span>
+        <span className="leading-none">{loading ? t('Building your quiz…') : t('Generate quiz')}</span>
       </button>
     </div>
   );
