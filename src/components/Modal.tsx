@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { motion } from 'motion/react';
 
 // Every overlay on this page (Save, Edit, Study, Manage collections, New
 // flashcard) renders through here instead of as an inline `absolute`
@@ -41,12 +42,18 @@ export default function Modal({ onClose, title, children, widthClassName = 'max-
   }, [onClose]);
 
   return createPortal(
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.18 }}
       className="fixed inset-0 z-[500] bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-5"
       onClick={onClose}
       role="presentation"
     >
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: 24, scale: 0.97, filter: 'blur(5px)' }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+        transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.78 }}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -68,8 +75,8 @@ export default function Modal({ onClose, title, children, widthClassName = 'max-
           </div>
         )}
         {children}
-      </div>
-    </div>,
+      </motion.div>
+    </motion.div>,
     document.body
   );
 }

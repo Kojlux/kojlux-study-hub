@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowDown, ArrowLeft, ArrowUp, Brain, Check, Maximize2, PartyPopper, RotateCw, SkipForward, Plus, Image as ImageIcon, X, FolderOpen,
+  ArrowLeft, Brain, Check, Maximize2, PartyPopper, RotateCw, SkipForward, Plus, Image as ImageIcon, X, FolderOpen,
 } from 'lucide-react';
+import { motion, Reorder } from 'motion/react';
 import { RecallCard, HistoryItem, Collection } from '../types';
 import { scheduleNextReview, isDue, RecallRating, makeRecallCard } from '../lib/spacedRepetition';
 import { makeCollection } from '../lib/collections';
@@ -315,14 +316,24 @@ function ReviewQueueInner({
               {selectedSources?.size === sourceIds.length ? t('Clear all') : t('Select all')}
             </button>
           </div>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <Reorder.Group
+            axis="y"
+            values={sourceOrder}
+            onReorder={setSourceOrder}
+            className="divide-y divide-slate-100 dark:divide-slate-800"
+          >
             {sourceOrder.map((source) => {
               const group = sourceGroups.find((item) => item.source === source);
               if (!group) return null;
               const selected = selectedSources === null || selectedSources.has(source);
-              const index = sourceOrder.indexOf(source);
               return (
-                <div key={source} className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
+                <Reorder.Item
+                  key={source}
+                  value={source}
+                  dragListener
+                  whileDrag={{ scale: 1.018, boxShadow: '0 18px 40px rgba(15,23,42,.14)', zIndex: 20 }}
+                  className="flex touch-none cursor-grab items-center gap-3 bg-white px-4 py-2.5 active:cursor-grabbing dark:bg-slate-900 sm:px-5"
+                >
                   <button
                     type="button"
                     aria-pressed={selected}
@@ -341,42 +352,21 @@ function ReviewQueueInner({
                   >
                     {selected && <Check className="h-3 w-3" aria-hidden="true" />}
                   </button>
-                  <button
-                    type="button"
-                    aria-label={`Move ${source} up`}
-                    disabled={index === 0}
-                    onClick={() => setSourceOrder((order) => {
-                      const next = [...order];
-                      [next[index - 1], next[index]] = [next[index], next[index - 1]];
-                      return next;
-                    })}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 disabled:opacity-30 dark:hover:bg-slate-800"
-                  >
-                    <ArrowUp className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Move ${source} down`}
-                    disabled={index === sourceOrder.length - 1}
-                    onClick={() => setSourceOrder((order) => {
-                      const next = [...order];
-                      [next[index], next[index + 1]] = [next[index + 1], next[index]];
-                      return next;
-                    })}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 disabled:opacity-30 dark:hover:bg-slate-800"
-                  >
-                    <ArrowDown className="h-3.5 w-3.5" />
-                  </button>
+                  <span className="flex h-8 w-5 shrink-0 cursor-grab items-center justify-center text-slate-300 active:cursor-grabbing dark:text-slate-600" aria-hidden="true">
+                    <span className="grid grid-cols-2 gap-[3px]">
+                      {Array.from({ length: 6 }).map((_, dot) => <i key={dot} className="h-[3px] w-[3px] rounded-full bg-current" />)}
+                    </span>
+                  </span>
                   <span className={`min-w-0 flex-1 truncate text-xs font-semibold ${selected ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'}`}>
                     {source}
                   </span>
                   <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[0.625rem] font-bold tabular-nums text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     {group.cards.length}
                   </span>
-                </div>
+                </Reorder.Item>
               );
             })}
-          </div>
+          </Reorder.Group>
         </section>
       )}
     </>
@@ -448,7 +438,14 @@ function ReviewQueueInner({
   const cardImage = current.image;
 
   return (
-    <div className={focusMode ? 'flex min-h-[calc(100svh-2rem)] w-full flex-col justify-center' : 'space-y-5'}>
+    <motion.div
+      key={current.id}
+      initial={{ opacity: 0, y: 18, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, x: -28, scale: 0.985 }}
+      transition={{ type: 'spring', stiffness: 360, damping: 30, mass: 0.72 }}
+      className={focusMode ? 'flex min-h-[calc(100svh-2rem)] w-full flex-col justify-center' : 'space-y-5'}
+    >
       {!focusMode && sessionControl}
       {!focusMode && <div className="flex items-center justify-between">
         {collectionLabel ? (
@@ -528,7 +525,7 @@ function ReviewQueueInner({
           )}
           {/* Front */}
           <div
-            style={{ backfaceVisibility: 'hidden' }}
+            style={{ backfaceVisibility: 'hidden', pointerEvents: revealed ? 'none' : 'auto' }}
             className="absolute inset-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl flex flex-col overflow-hidden"
           >
             {/* Only this part scrolls — long prompts never push Skip/Flip
@@ -593,7 +590,7 @@ function ReviewQueueInner({
 
           {/* Back */}
           <div
-            style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+            style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', pointerEvents: revealed ? 'auto' : 'none' }}
             className="absolute inset-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl flex flex-col overflow-hidden"
           >
             {/* Only this part scrolls — the rating buttons below are what
@@ -734,7 +731,7 @@ function ReviewQueueInner({
       )}
 
       {lightboxSrc && <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />}
-    </div>
+    </motion.div>
   );
 }
 

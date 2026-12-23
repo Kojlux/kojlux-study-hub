@@ -117,7 +117,7 @@ export default function SharedCardViewer({ cardId, onAdd, onDismiss }: Props) {
               >
                 {/* Front */}
                 <div
-                  style={{ backfaceVisibility: 'hidden' }}
+                  style={{ backfaceVisibility: 'hidden', pointerEvents: revealed ? 'none' : 'auto' }}
                   className="absolute inset-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl flex flex-col overflow-hidden"
                 >
                   <div className="flex-1 overflow-y-auto p-6">
@@ -142,7 +142,7 @@ export default function SharedCardViewer({ cardId, onAdd, onDismiss }: Props) {
 
                 {/* Back */}
                 <div
-                  style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+                  style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', pointerEvents: revealed ? 'auto' : 'none' }}
                   className="absolute inset-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl flex flex-col overflow-hidden"
                 >
                   <div className="flex-1 overflow-y-auto p-6">

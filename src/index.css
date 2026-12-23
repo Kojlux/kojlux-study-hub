@@ -13,24 +13,46 @@
 }
 
 :root {
-  -ms-overflow-style: none;
   font-size: 100%;
 }
 
-* {
-  -ms-overflow-style: none;
+/* Keep compact scrolling on phone and tablet; desktop scrollbars remain visible. */
+@media (max-width: 1199px) {
+  :root,
+  * {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
 }
 
-/* Hide scrollbar for Chrome, Safari, and Opera (Mobile & Desktop) */
-::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
+@media (min-width: 1200px) {
+  *::-webkit-scrollbar {
+    display: block;
+    width: 10px;
+    height: 10px;
+  }
 
-/* Hide scrollbar for IE, Edge, and Firefox */
-html, body {
-  -ms-overflow-style: none;  /* IE and Edge */
+  *::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: rgb(100 116 139 / 55%);
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgb(100 116 139 / 78%);
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 :where(button, a, [role='button'], [role='link'], .cursor-pointer, input[type='button'], input[type='submit']) {
@@ -38,7 +60,61 @@ html, body {
 }
 
 :where(button, a, [role='button'], [role='link'], .cursor-pointer, input[type='button'], input[type='submit']):active:not(:disabled) {
-  opacity: 0.72;
+  transform: scale(0.985);
+  opacity: 0.82;
+  transition: transform 120ms cubic-bezier(.2,.8,.2,1), opacity 120ms ease, filter 120ms ease;
+}
+
+:where(button, a, [role='button'], [role='link'], .cursor-pointer):focus-visible {
+  outline: 2px solid rgb(99 102 241 / 0.78);
+  outline-offset: 3px;
+  transition: outline-offset 140ms ease;
+}
+
+:where(input, textarea, select) {
+  caret-color: #4f46e5;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.dark :where(input, textarea, select) {
+  caret-color: #a5b4fc;
+}
+
+/* Only force white entry text on controls with an explicitly dark surface. */
+.dark :where(input:not([type='checkbox']):not([type='radio']), textarea, select)[class*='dark:bg-'],
+.dark :where([class*='dark:bg-']) > :where(input:not([type='checkbox']):not([type='radio']), textarea, select) {
+  color: #fff;
+  caret-color: #fff;
+}
+
+:where(input, textarea, select):focus {
+  box-shadow: 0 0 0 3px rgb(99 102 241 / 0.12);
+}
+
+.dark :where(input, textarea, select)::placeholder {
+  color: rgb(148 163 184 / 0.82);
+}
+
+.app-premium-enter {
+  animation: app-premium-enter 440ms cubic-bezier(.16,1,.3,1) both;
+}
+
+.app-premium-list > * {
+  animation: app-premium-enter 420ms cubic-bezier(.16,1,.3,1) both;
+  animation-delay: calc(min(var(--app-item-index, 0), 8) * 38ms);
+}
+
+.app-spring-press {
+  transition: transform 180ms cubic-bezier(.16,1,.3,1), box-shadow 180ms ease, filter 180ms ease;
+}
+
+.app-spring-press:active {
+  transform: scale(.972);
+}
+
+@keyframes app-premium-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.988); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 :where(p, li, label, h1, h2, h3, h4, button, a, [role='button'], [role='link']) {
@@ -111,6 +187,16 @@ html, body {
   .app-skeleton::after,
   [data-first-study-guide='true'] {
     animation: none;
+  }
+  :where(button, a, [role='button'], [role='link'], .cursor-pointer),
+  :where(input, textarea, select),
+  .app-premium-enter,
+  .app-premium-list > *,
+  .app-spring-press {
+    scroll-behavior: auto;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 

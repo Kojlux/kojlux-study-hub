@@ -455,19 +455,16 @@ function AppContent() {
   const [studyDataReady, setStudyDataReady] = useState(false);
   const [totalReviews, setTotalReviews] = useState<number>(0);
 
-  // ---- First-run nav pop-ups (Quiz / NoteCraft) ----
-  // Shown on Home until the person has created something or dismissed them. Starts
-  // dismissed so nothing flashes before the stored choice is read.
-  const [coachDismissed, setCoachDismissed] = useState(true);
+  // Keep the first-quiz prompt until a quiz is actually created, including
+  // across navigation and future visits. A summary or saved card isn't a quiz.
+  const firstQuizCreated =
+    history.some((item) => item.type === 'quiz') ||
+    (scopeId ? loadLocal<boolean>(scopedKey('kojlux_first_quiz_created', scopeId), false) : false);
   useEffect(() => {
-    if (!scopeId) return;
-    setCoachDismissed(loadLocal<boolean>(scopedKey('kojlux_nav_coach_dismissed', scopeId), false));
-  }, [scopeId]);
-  const dismissCoach = useCallback(() => {
-    setCoachDismissed(true);
-    if (scopeId) saveLocal(scopedKey('kojlux_nav_coach_dismissed', scopeId), true);
-  }, [scopeId]);
-  const showCoach = studyDataReady && history.length === 0 && !coachDismissed && activeTab === 'home' && !showNotifications && !focusSession;
+    if (!scopeId || !studyDataReady || !history.some((item) => item.type === 'quiz')) return;
+    saveLocal(scopedKey('kojlux_first_quiz_created', scopeId), true);
+  }, [scopeId, studyDataReady, history]);
+  const showCoach = studyDataReady && !firstQuizCreated && !showNotifications && !focusSession;
   const [examEvents, setExamEvents] = useState<ExamEvent[]>([]);
   const examEventsRef = useRef<ExamEvent[]>([]);
   // Student-named folders of saved cards (e.g. "Bio Midterm") — see
@@ -1082,6 +1079,29 @@ function AppContent() {
     );
   }
 
+  // Shared links must open before account setup or sign-in gates. Otherwise
+  // recipients in a fresh browser session would see onboarding instead of
+  // the card or collection they were sent.
+  if (deepLinkCardId || deepLinkCollectionId) {
+    return (
+      <SharedLinkGate
+        cardId={deepLinkCardId}
+        collectionId={deepLinkCollectionId}
+        isLoggedIn={!!user}
+        collections={collections}
+        onImportCard={addRecallCards}
+        onImportCollection={(collection, importedCards) => {
+          if (collection) addCollection(collection);
+          addRecallCards(importedCards);
+        }}
+        onDismiss={consumeDeepLink}
+        onRequestAuth={() => setShowAuthScreen(true)}
+      >
+        <div className="min-h-screen bg-focus-bg dark:bg-slate-950" />
+      </SharedLinkGate>
+    );
+  }
+
   if (!user && (showAuthScreen || (!guestMode && onboardingStep === 'complete'))) {
     return (
       <AuthScreen
@@ -1189,12 +1209,10 @@ function AppContent() {
           blockedTabs={isUnder13 ? ['community'] : []}
           overlayOpen={showNotifications}
           coachMarks={showCoach}
-          onCoachDismiss={dismissCoach}
           onChange={(tab) => {
             setShowNotifications(false);
             if (firstStudyGuideStep === 'home' && tab === 'quiz') advanceFirstStudyGuide('quiz');
             if (firstStudyGuideStep === 'home' && tab === 'notecraft') advanceFirstStudyGuide('notes');
-            if (tab === 'quiz' || tab === 'notecraft') dismissCoach();
             setActiveTab(tab);
           }}
         />
@@ -1275,7 +1293,6 @@ function AppContent() {
           onAdvanceFirstStudyGuide={advanceFirstStudyGuide}
           onOpenNotifications={() => openNotifications()}
           showNavCoach={showCoach}
-          onDismissNavCoach={dismissCoach}
           onOpenCollection={(collection) => {
             setReviewCollectionRequest(collection.id);
             setActiveTab('review');
@@ -1287,7 +1304,6 @@ function AppContent() {
           }}
           onNavigate={(tab) => {
             const next = (tab === 'summarizer' ? 'notecraft' : tab) as NavTab;
-            if (next === 'quiz' || next === 'notecraft') dismissCoach();
             setActiveTab(next === 'profile' ? 'home' : next);
           }}
         >
@@ -1706,7 +1722,7 @@ function FirstRunSetup({
   );
 
   return (
-    <div className="auth-gateway min-h-[100svh] flex items-center justify-center px-5 py-10">
+    <div className="auth-gateway auth-setup-layout min-h-[100svh] flex items-center justify-center px-5 py-10">
       <section className="auth-setup-card w-full max-w-lg rounded-[2rem] p-7 sm:p-10">
         <div className="mb-8 flex items-center gap-3">
           <img

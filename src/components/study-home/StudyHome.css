@@ -464,12 +464,6 @@
   overflow-y: auto;
   container-type: inline-size;
   container-name: kh-main;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* legacy Edge */
-}
-
-.kh-main::-webkit-scrollbar {
-  display: none;
 }
 
 .kh-main-inner {
@@ -833,12 +827,6 @@
   overflow-y: auto;
   background: var(--kh-desk-bg);
   border-left: 1px solid var(--kh-border);
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.kh-desk::-webkit-scrollbar {
-  display: none;
 }
 
 .kh-desk-title {

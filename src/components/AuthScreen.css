@@ -211,21 +211,21 @@
 }
 
 .auth-gateway__main {
-  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 14px;
   min-width: 0;
-  padding: 24px;
+  padding: 28px 24px;
 }
 
 .auth-gateway__back {
-  position: absolute;
-  top: 8px;
-  left: 24px;
   display: inline-flex;
+  align-self: flex-start;
   align-items: center;
   gap: 8px;
+  flex: none;
   padding: 9px 12px;
   border: 1px solid rgb(255 255 255 / 14%);
   border-radius: 999px;
@@ -243,7 +243,7 @@
 
 .auth-card,
 .auth-setup-card {
-  width: min(100%, 40vw);
+  width: min(100%, 34rem);
   border: 1px solid rgb(255 255 255 / 70%);
   background: linear-gradient(155deg, #fffefa, #f7f4ec);
   box-shadow: 0 28px 90px rgb(3 8 24 / 28%);
@@ -476,6 +476,16 @@
   border-radius: 30px;
 }
 
+.auth-setup-layout {
+  align-items: flex-start;
+}
+
+@media (min-height: 760px) {
+  .auth-setup-layout {
+    align-items: center;
+  }
+}
+
 @keyframes auth-float-front {
   0%, 100% { transform: translate(-18px, 10px) rotate(-5deg); }
   50% { transform: translate(-18px, 2px) rotate(-3deg); }
@@ -515,7 +525,7 @@
   }
 
   .auth-card {
-    width: min(100%, 40vw);
+    width: min(100%, 34rem);
     align-self: center;
     padding: clamp(25px, 7vw, 38px);
   }

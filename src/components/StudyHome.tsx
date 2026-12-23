@@ -203,9 +203,8 @@ export interface StudyHomeProps {
   notificationCount?: number;
   onOpenNotifications?: () => void;
   onOpenCollection?: (collection: Collection) => void;
-  /** Show the two first-run pop-ups on the Quiz / NoteCraft sidebar icons (tablet / desktop). */
+  /** Show the first-quiz prompt on the home sidebar. */
   showNavCoach?: boolean;
-  onDismissNavCoach?: () => void;
   firstStudyGuideStep?: 'home' | 'source' | 'generate' | null;
   firstStudyGuideKind?: 'quiz' | 'notes' | null;
   onDismissFirstStudyGuide?: () => void;
@@ -227,7 +226,6 @@ export default function StudyHome({
   onOpenNotifications,
   onOpenCollection,
   showNavCoach = false,
-  onDismissNavCoach,
   firstStudyGuideStep = null,
   firstStudyGuideKind = null,
   onDismissFirstStudyGuide,
@@ -273,7 +271,6 @@ export default function StudyHome({
         onToggle={toggle}
         onNavigate={navigate}
         coachMarks={showNavCoach}
-        onCoachDismiss={onDismissNavCoach}
       />
 
       <main className="kh-main">

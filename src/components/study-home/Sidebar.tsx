@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, ReactElement } from 'react';
-import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import NavigationGlyph from './NavigationGlyph';
 import { COACH_COPY, COACH_CSS } from '../BottomNav';
 import type { NavigateHandler, NavItem } from './types';
@@ -12,9 +12,8 @@ interface SidebarProps {
   collapsed: boolean;
   onToggle: () => void;
   onNavigate: NavigateHandler;
-  /** Show the two first-run pop-ups pointing at Quiz and NoteCraft (tablet / desktop). */
+  /** Show the first-quiz prompt beside the Quiz item. */
   coachMarks?: boolean;
-  onCoachDismiss?: () => void;
 }
 
 const COACH_CARD_H = 56;
@@ -103,7 +102,6 @@ export default function Sidebar({
   onToggle,
   onNavigate,
   coachMarks = false,
-  onCoachDismiss,
 }: SidebarProps): ReactElement {
   const { t } = useLanguage();
   const handleItemClick = (_event: MouseEvent<HTMLButtonElement>, id: NavItem['id']): void => {
@@ -226,9 +224,6 @@ export default function Sidebar({
           <button type="button" className="kh-coach-card-main" onClick={() => onNavigate('quiz')}>
             <span className="kh-coach-title">{t(COACH_COPY.quiz.title)}</span>
             <span className="kh-coach-body">{t(COACH_COPY.quiz.body)}</span>
-          </button>
-          <button type="button" className="kh-coach-close" onClick={onCoachDismiss} aria-label={t('Dismiss tip')}>
-            <X size={12} aria-hidden="true" />
           </button>
         </div>
       </div>

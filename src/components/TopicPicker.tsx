@@ -44,12 +44,12 @@ export const ui = {
     'hover:text-focus-primary transition-colors duration-150',
   // Text inputs: soft tint at rest, theme-aware surface with a purple glow on focus.
   field:
-    'w-full rounded-xl bg-focus-primary/5 text-slate-900 dark:text-slate-400 px-4 py-3.5 text-sm leading-relaxed ' +
+    'w-full rounded-xl bg-focus-primary/5 text-slate-900 dark:bg-slate-900 dark:text-white px-4 py-3.5 text-sm leading-relaxed ' +
     'placeholder:text-slate-500 dark:placeholder:text-slate-400 outline-none transition-all duration-150 ' +
     'focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-focus-primary/50 resize-none',
   // Same, for use on top of a tinted tile.
   fieldSolid:
-    'w-full rounded-xl bg-white dark:bg-slate-800 text-black dark:text-slate-100 px-4 py-3.5 text-sm leading-relaxed shadow-[0_1px_3px_rgba(0,0,0,0.08)] ' +
+    'w-full rounded-xl bg-white dark:bg-slate-800 text-black dark:text-white px-4 py-3.5 text-sm leading-relaxed shadow-[0_1px_3px_rgba(0,0,0,0.08)] ' +
     'placeholder:text-black/40 dark:placeholder:text-slate-400 outline-none transition-all duration-150 focus:ring-2 focus:ring-focus-primary/50 resize-none',
   slider:
     'flex-1 h-5 appearance-none bg-transparent cursor-pointer ' +

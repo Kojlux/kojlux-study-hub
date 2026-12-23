@@ -14,12 +14,17 @@
 export const CARD_ROUTE_PREFIX = '/card/';
 export const COLLECTION_ROUTE_PREFIX = '/collection/';
 
-function appBaseUrl(): string {
-  return import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+export function appBaseUrl(): string {
+  const { pathname } = window.location;
+  if (pathname.endsWith('/')) return `${window.location.origin}${pathname}`;
+
+  const lastSlash = pathname.lastIndexOf('/');
+  if (lastSlash >= 0) return `${window.location.origin}${pathname.slice(0, lastSlash + 1)}`;
+  return window.location.origin;
 }
 
 function buildHashShareUrl(prefix: string, id: string): string {
-  return `${window.location.origin}${appBaseUrl()}#${prefix}${encodeURIComponent(id)}`;
+  return `${appBaseUrl()}#${prefix}${encodeURIComponent(id)}`;
 }
 
 export function buildCardShareUrl(cardId: string): string {
@@ -40,6 +45,8 @@ export function buildCardAppScheme(cardId: string): string {
 }
 
 function parseRouteId(route: string, prefix: string): string | null {
+  const prefixIndex = route.indexOf(prefix);
+  if (prefixIndex >= 0) route = route.slice(prefixIndex);
   if (!route.startsWith(prefix)) return null;
   const raw = route.slice(prefix.length).split('/')[0];
   if (!raw) return null;
@@ -67,5 +74,5 @@ export function parseDeepLinkCollectionId(route: string = currentDeepLinkRoute()
 // student has viewed (and optionally saved) the shared card — otherwise a
 // refresh later would keep reopening the same shared-card viewer forever.
 export function clearDeepLinkUrl(): void {
-  window.history.replaceState(null, '', `${window.location.origin}${appBaseUrl()}`);
+  window.history.replaceState(null, '', appBaseUrl());
 }

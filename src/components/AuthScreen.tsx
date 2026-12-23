@@ -190,7 +190,7 @@ export default function AuthScreen({ onBack, onContinueAsGuest }: AuthScreenProp
               <ArrowLeft size={16} /> <span>Back</span>
             </button>
           )}
-          <section className="auth-card">
+          <section className="auth-card app-premium-enter">
             <div className="auth-card__mobile-brand">
               <img src={`${import.meta.env.BASE_URL}icon.png`} alt="" />
               <span>{t('Kojlux Study Hub')}</span>

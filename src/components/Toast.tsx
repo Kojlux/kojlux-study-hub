@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, XCircle, Info, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 
 export type ToastVariant = 'success' | 'error' | 'info';
 
@@ -62,9 +63,21 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ showToast }}>
       {children}
       <div className="fixed top-4 inset-x-0 z-[600] flex flex-col items-center gap-2 px-5 pointer-events-none">
-        {toasts.map((t) => (
-          <ToastBubble key={t.id} toast={t} onDismiss={() => dismiss(t.id)} />
-        ))}
+        <AnimatePresence mode="popLayout">
+          {toasts.map((t) => (
+            <motion.div
+              key={t.id}
+              layout
+              initial={{ opacity: 0, y: -18, scale: 0.94, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -8, scale: 0.96, filter: 'blur(3px)' }}
+              transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.72 }}
+              className="w-full max-w-sm"
+            >
+              <ToastBubble toast={t} onDismiss={() => dismiss(t.id)} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );

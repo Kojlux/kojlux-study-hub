@@ -16,7 +16,7 @@ const TABS: { key: NavTab; label: string }[] = [
   { key: 'community', label: 'Study Materials' },
 ];
 
-/** First-run pop-up copy, shown over the Quiz and NoteCraft icons until the student makes their first one. */
+/** First-run prompt copy for the Quiz navigation item. */
 export const COACH_COPY = {
   quiz: { title: 'Make your first quiz', body: 'Turn your notes into practice questions.' },
   notecraft: { title: 'Make your first notes', body: 'Turn any topic into clean study notes.' },
@@ -61,9 +61,8 @@ interface BottomNavProps {
   /** True while a page like Notifications is open: the sidebar stays visible on every screen
    *  size (even over Home) and no tab is highlighted. */
   overlayOpen?: boolean;
-  /** Phone only: show the two first-run pop-ups pointing at Quiz and NoteCraft. */
+  /** Show the persistent first-quiz prompt until a quiz has been created. */
   coachMarks?: boolean;
-  onCoachDismiss?: () => void;
 }
 
 // Phone bar shape (no colors changed). Only the inner bar and its buttons get inline
@@ -180,7 +179,6 @@ export default function BottomNav({
   onToggleCollapse,
   overlayOpen = false,
   coachMarks = false,
-  onCoachDismiss,
 }: BottomNavProps): ReactElement {
   const { t } = useLanguage();
   const current: NavTab | null = overlayOpen ? null : active;
@@ -196,6 +194,9 @@ export default function BottomNav({
   const labelStyle: CSSProperties | undefined = collapsed ? { display: 'none' } : undefined;
   const pointerStartY = useRef<number | null>(null);
   const draggedHandle = useRef<boolean>(false);
+  const navRef = useRef<HTMLElement | null>(null);
+  const [wide, setWide] = useState<boolean>(() => window.matchMedia('(min-width: 768px)').matches);
+  const [desktopAnchor, setDesktopAnchor] = useState<{ x: number; quizY: number } | null>(null);
   // Quiz always sits in the middle slot so it stands out (slot 3 of 5, or slot 3 of 4 if a tab is blocked).
   const tabs = (() => {
     const list = TABS.filter(({ key }) => !blockedTabs.includes(key));
@@ -209,6 +210,37 @@ export default function BottomNav({
   // bar in equal slots, so slot index maps straight to a percentage.
   const quizIndex = tabs.findIndex(({ key }) => key === 'quiz');
   const showCoach = coachMarks && !expanded && quizIndex >= 0;
+  const desktopCoachActive = coachMarks && wide && active !== 'home' && !overlayOpen;
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 768px)');
+    const onChange = (): void => setWide(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+  useEffect(() => {
+    if (!desktopCoachActive) {
+      setDesktopAnchor(null);
+      return undefined;
+    }
+    const measure = (): void => {
+      const nav = navRef.current;
+      const quiz = nav?.querySelector('[data-nav-id="quiz"] button');
+      if (!nav || !quiz) {
+        setDesktopAnchor(null);
+        return;
+      }
+      const quizRect = quiz.getBoundingClientRect();
+      setDesktopAnchor({ x: nav.getBoundingClientRect().right + 14, quizY: quizRect.top + quizRect.height / 2 });
+    };
+    measure();
+    const settle = window.setTimeout(measure, 460);
+    window.addEventListener('resize', measure);
+    return () => {
+      window.clearTimeout(settle);
+      window.removeEventListener('resize', measure);
+    };
+  }, [desktopCoachActive, collapsed]);
+  const desktopCoachTop = desktopAnchor ? desktopAnchor.quizY - 28 : 0;
   const quizCenter = ((quizIndex + 0.5) / tabs.length) * 100;
   useEffect(() => {
     if (!expanded) return undefined;
@@ -249,6 +281,7 @@ export default function BottomNav({
     <>
       <nav
         className="kh-nav kh-global-sidebar"
+        ref={navRef}
         data-active={dataActive}
         data-collapsed={collapsed}
         style={collapsed ? { width: 80 } : undefined}
@@ -265,7 +298,7 @@ export default function BottomNav({
             <li key={key} data-nav-id={key}>
               <button
                 type="button"
-                className="kh-nav-item"
+                className={`kh-nav-item${desktopCoachActive && key === 'quiz' ? ' kh-coach-target' : ''}`}
                 aria-current={current === key ? 'page' : undefined}
                 aria-label={t(label)}
                 title={t(label)}
@@ -290,11 +323,33 @@ export default function BottomNav({
         </button>
       </nav>
 
+      {desktopCoachActive && desktopAnchor && (
+        <div
+          className="kh-coach-side"
+          style={{ left: desktopAnchor.x, top: desktopCoachTop }}
+          role="note"
+          aria-label={t('Getting started')}
+        >
+          <style>{COACH_CSS}</style>
+          <div className="kh-coach-card kh-coach-card--side kh-coach-card--solo" style={{ height: 56 }}>
+            <span
+              className="kh-coach-pointer kh-coach-pointer--left"
+              style={{ top: 28 }}
+              aria-hidden="true"
+            />
+            <button type="button" className="kh-coach-card-main" onClick={() => handleNavigate('quiz')}>
+              <span className="kh-coach-title">{t(COACH_COPY.quiz.title)}</span>
+              <span className="kh-coach-body">{t(COACH_COPY.quiz.body)}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="kh-global-mobile" data-active={dataActive}>
         {showCoach && (
           <div className="kh-coach-layer" role="note" aria-label={t('Getting started')}>
             <style>{COACH_CSS}</style>
-            {/* One pop-up only, centred over the middle of the bar. Its pointer still aims at the Quiz icon. */}
+            {/* Keep the prompt centred above the bar while its pointer aims at Quiz. */}
             <div className="kh-coach-row" style={{ display: 'flex', justifyContent: 'center' }}>
               <div
                 className="kh-coach-card kh-coach-card--solo"
@@ -307,9 +362,6 @@ export default function BottomNav({
                 >
                   <span className="kh-coach-title">{t(COACH_COPY.quiz.title)}</span>
                   <span className="kh-coach-body">{t(COACH_COPY.quiz.body)}</span>
-                </button>
-                <button type="button" className="kh-coach-close" onClick={onCoachDismiss} aria-label={t('Dismiss tip')}>
-                  <X size={12} aria-hidden="true" />
                 </button>
               </div>
             </div>
