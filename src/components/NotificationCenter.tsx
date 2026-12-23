@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   ArrowLeft, Bell, BellOff, CheckCheck, Brain, CalendarClock, CalendarDays, Camera, FileText,
-  Mail, Palette, Settings, ShieldCheck, Trash2, UserRound,
+  Mail, Palette, Settings, ShieldCheck, Trash2, UserRound, Volume2,
 } from 'lucide-react';
 import { NotificationItem } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -36,6 +36,11 @@ interface Props {
 }
 
 const NEWS = [
+  {
+    title: 'Listen to your study material',
+    body: 'Use Listen on summaries, quiz questions, and flashcards. Pause or resume playback, stop it, and choose a reading speed.',
+    icon: Volume2,
+  },
   {
     title: 'Camera access is your choice',
     body: 'The camera is requested only when you choose Take photo for a quiz or summary. You can upload a file or type your material instead.',

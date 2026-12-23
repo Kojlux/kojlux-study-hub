@@ -26,6 +26,7 @@ import { Subject, subjectPromptHint } from '../lib/subjects';
 import TopicPicker, { SegmentedTrack, ui } from './TopicPicker';
 import EducationalComponents from './blocks/EducationalComponents';
 import { MathText } from './blocks/Latex';
+import ReadAloud from './ReadAloud';
 import { renderStructuredContentToPdf } from '../lib/pdfStructuredContent';
 import { sanitizeForPdf } from '../lib/pdfTextSanitizer';
 import Skeleton from './Skeleton';
@@ -218,6 +219,7 @@ export default function QuizBuilder({
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [isPausing, setIsPausing] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);
+  const [isQuestionReading, setIsQuestionReading] = useState(false);
 
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
@@ -824,6 +826,14 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
   if (quizData) {
     const total = quizData.questions.length;
     const q = quizData.questions[currentQ];
+    const questionSpeechText = [
+      `${currentQ + 1}. ${q.question}`,
+      ...(q.parts?.flatMap((part) => [
+        `Part ${part.partNumber}. ${part.questionText}`,
+        ...(part.options?.length ? [`Choices: ${part.options.join(', ')}`] : []),
+      ]) ?? []),
+      ...(q.options?.length ? [`Choices: ${q.options.join(', ')}`] : []),
+    ].join('. ');
     const allAnswered = quizData.questions.every((question, i) => isQuestionAnswered(question, userAnswers[i]));
     const isLast = currentQ === total - 1;
     const currentAnswered = isQuestionAnswered(q, userAnswers[currentQ]);
@@ -870,9 +880,12 @@ Respond ONLY with strict JSON, no markdown fences, in this exact shape:
         </div>
 
         {/* Current question only */}
-        <div className="rounded-2xl bg-focus-primary/5 p-5 sm:p-6 min-h-[55vh] flex flex-col">
+        <div className={`rounded-2xl bg-focus-primary/5 p-5 sm:p-6 min-h-[55vh] flex flex-col transition-shadow duration-200 ${isQuestionReading ? 'ring-2 ring-focus-primary/35' : ''}`}>
           {q.visual && <EducationalComponents components={[q.visual]} />}
-          <MathText text={`${currentQ + 1}. ${q.question}`} className="mb-5 block text-base font-bold leading-snug text-slate-900 dark:text-slate-400" />
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <MathText text={`${currentQ + 1}. ${q.question}`} className="min-w-0 flex-1 text-base font-bold leading-snug text-slate-900 dark:text-slate-400" />
+            <ReadAloud text={questionSpeechText} onReadingChange={setIsQuestionReading} />
+          </div>
           {q.parts?.length ? (
             <div className="space-y-5">
               {q.parts.map((part) => {

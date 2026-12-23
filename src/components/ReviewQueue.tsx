@@ -14,6 +14,7 @@ import ShareCardButton from './ShareCardButton';
 import StudyLibrary from './StudyLibrary';
 import ImageLightbox from './ImageLightbox';
 import { MathText } from './blocks/Latex';
+import ReadAloud from './ReadAloud';
 import { useLanguage } from '../context/LanguageContext';
 
 interface Props {
@@ -137,6 +138,8 @@ function ReviewQueueInner({
   const [explanation, setExplanation] = useState('');
   const [revealed, setRevealed] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
+  const [isFrontReading, setIsFrontReading] = useState(false);
+  const [isBackReading, setIsBackReading] = useState(false);
   // Outside full-screen review the card is locked; trying to touch it (type,
   // flip, skip…) asks whether to start a review session instead.
   const [confirmStartOpen, setConfirmStartOpen] = useState(false);
@@ -272,104 +275,103 @@ function ReviewQueueInner({
   );
 
   const sessionControl = (
-    <>
-      <div className="flex items-center justify-between gap-2 sm:gap-3">
-        <h2 className="text-sm font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
-          {focusMode ? t('Flashcard review') : t('Review your flashcards')}
-        </h2>
-        {!focusMode && (
-          <button
-            type="button"
-            onClick={() => {
-              const chosen = selectedSources ?? new Set(sourceIds);
-              const orderedCards = sourceOrder
-                .filter((source) => chosen.has(source))
-                .flatMap((source) => sourceGroups.find((group) => group.source === source)?.cards ?? []);
-              setSessionQueue(orderedCards.map((card) => card.id));
-              setSessionSources(chosen);
-              setCollectionLabel(null);
-              setExplanation('');
-              setRevealed(false);
-              onFocusModeChange(true);
-            }}
-            disabled={!sourceGroups.length || (selectedSources !== null && selectedSources.size === 0)}
-            className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-focus-primary px-3 py-2 text-xs font-bold text-white transition active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:px-4 sm:py-2.5"
-          >
-            <Brain className="h-3.5 w-3.5" />
-            <span className="sm:hidden">{t('Start')}</span>
-            <span className="hidden sm:inline">{t('Start review')}</span>
-          </button>
-        )}
-      </div>
-      {!focusMode && sourceGroups.length > 0 && (
-        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-end justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-5">
-            <div>
-              <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Build your session</p>
-              <p className="mt-0.5 text-[0.6875rem] text-slate-400">{t('Choose topics and set their order')}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSelectedSources(selectedSources?.size === sourceIds.length ? new Set() : null)}
-              className="shrink-0 text-[0.6875rem] font-bold text-focus-primary"
-            >
-              {selectedSources?.size === sourceIds.length ? t('Clear all') : t('Select all')}
-            </button>
-          </div>
-          <Reorder.Group
-            axis="y"
-            values={sourceOrder}
-            onReorder={setSourceOrder}
-            className="divide-y divide-slate-100 dark:divide-slate-800"
-          >
-            {sourceOrder.map((source) => {
-              const group = sourceGroups.find((item) => item.source === source);
-              if (!group) return null;
-              const selected = selectedSources === null || selectedSources.has(source);
-              return (
-                <Reorder.Item
-                  key={source}
-                  value={source}
-                  dragListener
-                  whileDrag={{ scale: 1.018, boxShadow: '0 18px 40px rgba(15,23,42,.14)', zIndex: 20 }}
-                  className="flex touch-none cursor-grab items-center gap-3 bg-white px-4 py-2.5 active:cursor-grabbing dark:bg-slate-900 sm:px-5"
-                >
-                  <button
-                    type="button"
-                    aria-pressed={selected}
-                    aria-label={t(selected ? 'Remove {{source}} from the review session' : 'Add {{source}} to the review session', { source })}
-                    onClick={() => setSelectedSources((previous) => {
-                      const next = new Set(previous ?? sourceIds);
-                      if (next.has(source)) next.delete(source);
-                      else next.add(source);
-                      return next;
-                    })}
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
-                      selected
-                        ? 'border-focus-primary bg-focus-primary text-white'
-                        : 'border-slate-300 text-transparent dark:border-slate-600'
-                    }`}
-                  >
-                    {selected && <Check className="h-3 w-3" aria-hidden="true" />}
-                  </button>
-                  <span className="flex h-8 w-5 shrink-0 cursor-grab items-center justify-center text-slate-300 active:cursor-grabbing dark:text-slate-600" aria-hidden="true">
-                    <span className="grid grid-cols-2 gap-[3px]">
-                      {Array.from({ length: 6 }).map((_, dot) => <i key={dot} className="h-[3px] w-[3px] rounded-full bg-current" />)}
-                    </span>
-                  </span>
-                  <span className={`min-w-0 flex-1 truncate text-xs font-semibold ${selected ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'}`}>
-                    {source}
-                  </span>
-                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[0.625rem] font-bold tabular-nums text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                    {group.cards.length}
-                  </span>
-                </Reorder.Item>
-              );
-            })}
-          </Reorder.Group>
-        </section>
+    <div className="flex items-center justify-between gap-2 sm:gap-3">
+      <h2 className="text-sm font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+        {focusMode ? t('Flashcard review') : t('Review your flashcards')}
+      </h2>
+      {!focusMode && (
+        <button
+          type="button"
+          onClick={() => {
+            const chosen = selectedSources ?? new Set(sourceIds);
+            const orderedCards = sourceOrder
+              .filter((source) => chosen.has(source))
+              .flatMap((source) => sourceGroups.find((group) => group.source === source)?.cards ?? []);
+            setSessionQueue(orderedCards.map((card) => card.id));
+            setSessionSources(chosen);
+            setCollectionLabel(null);
+            setExplanation('');
+            setRevealed(false);
+            onFocusModeChange(true);
+          }}
+          disabled={!sourceGroups.length || (selectedSources !== null && selectedSources.size === 0)}
+          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-focus-primary px-3 py-2 text-xs font-bold text-white transition active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:px-4 sm:py-2.5"
+        >
+          <Brain className="h-3.5 w-3.5" />
+          <span className="sm:hidden">{t('Start')}</span>
+          <span className="hidden sm:inline">{t('Start review')}</span>
+        </button>
       )}
-    </>
+    </div>
+  );
+
+  const topicSelector = !focusMode && sourceGroups.length > 0 && (
+    <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex items-end justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-5">
+        <div>
+          <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Build your session</p>
+          <p className="mt-0.5 text-[0.6875rem] text-slate-400">{t('Choose topics and set their order')}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setSelectedSources(selectedSources?.size === sourceIds.length ? new Set() : null)}
+          className="shrink-0 text-[0.6875rem] font-bold text-focus-primary"
+        >
+          {selectedSources?.size === sourceIds.length ? t('Clear all') : t('Select all')}
+        </button>
+      </div>
+      <Reorder.Group
+        axis="y"
+        values={sourceOrder}
+        onReorder={setSourceOrder}
+        className="divide-y divide-slate-100 dark:divide-slate-800"
+      >
+        {sourceOrder.map((source) => {
+          const group = sourceGroups.find((item) => item.source === source);
+          if (!group) return null;
+          const selected = selectedSources === null || selectedSources.has(source);
+          return (
+            <Reorder.Item
+              key={source}
+              value={source}
+              dragListener
+              whileDrag={{ scale: 1.018, boxShadow: '0 18px 40px rgba(15,23,42,.14)', zIndex: 20 }}
+              className="flex touch-none cursor-grab items-center gap-3 bg-white px-4 py-2.5 active:cursor-grabbing dark:bg-slate-900 sm:px-5"
+            >
+              <button
+                type="button"
+                aria-pressed={selected}
+                aria-label={t(selected ? 'Remove {{source}} from the review session' : 'Add {{source}} to the review session', { source })}
+                onClick={() => setSelectedSources((previous) => {
+                  const next = new Set(previous ?? sourceIds);
+                  if (next.has(source)) next.delete(source);
+                  else next.add(source);
+                  return next;
+                })}
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
+                  selected
+                    ? 'border-focus-primary bg-focus-primary text-white'
+                    : 'border-slate-300 text-transparent dark:border-slate-600'
+                }`}
+              >
+                {selected && <Check className="h-3 w-3" aria-hidden="true" />}
+              </button>
+              <span className="flex h-8 w-5 shrink-0 cursor-grab items-center justify-center text-slate-300 active:cursor-grabbing dark:text-slate-600" aria-hidden="true">
+                <span className="grid grid-cols-2 gap-[3px]">
+                  {Array.from({ length: 6 }).map((_, dot) => <i key={dot} className="h-[3px] w-[3px] rounded-full bg-current" />)}
+                </span>
+              </span>
+              <span className={`min-w-0 flex-1 truncate text-xs font-semibold ${selected ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'}`}>
+                {source}
+              </span>
+              <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[0.625rem] font-bold tabular-nums text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                {group.cards.length}
+              </span>
+            </Reorder.Item>
+          );
+        })}
+      </Reorder.Group>
+    </section>
   );
 
   if (!collectionLabel && readyCards.length === 0) {
@@ -387,6 +389,10 @@ function ReviewQueueInner({
         )}
         {!focusMode && (
           <>
+            <ManualFlashcardSection onAdd={onAddRecallCards} collections={collections} onAddCollection={onAddCollection} />
+            {library}
+            {topicSelector}
+            {coach}
             <div className="flex flex-col items-center justify-center text-center py-10 space-y-3">
               <div className="w-16 h-16 rounded-2xl bg-focus-sage/15 flex items-center justify-center">
                 <PartyPopper className="w-8 h-8 text-focus-sage-dark" />
@@ -396,9 +402,6 @@ function ReviewQueueInner({
                 {t('Nothing due right now. New cards appear here automatically from your quizzes and summaries — come back later for spaced review.')}
               </p>
             </div>
-            <ManualFlashcardSection onAdd={onAddRecallCards} collections={collections} onAddCollection={onAddCollection} />
-            {library}
-            {coach}
           </>
         )}
       </div>
@@ -447,6 +450,14 @@ function ReviewQueueInner({
       className={focusMode ? 'flex min-h-[calc(100svh-2rem)] w-full flex-col justify-center' : 'space-y-5'}
     >
       {!focusMode && sessionControl}
+      {!focusMode && !collectionLabel && (
+        <>
+          <ManualFlashcardSection onAdd={onAddRecallCards} collections={collections} onAddCollection={onAddCollection} />
+          {library}
+          {coach}
+          {topicSelector}
+        </>
+      )}
       {!focusMode && <div className="flex items-center justify-between">
         {collectionLabel ? (
           <>
@@ -531,7 +542,10 @@ function ReviewQueueInner({
             {/* Only this part scrolls — long prompts never push Skip/Flip
                 Card out of reach the way they used to. */}
             <div className="flex-1 overflow-y-auto p-6 pb-3">
-              <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-2">{t('Question')}</p>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest">{t('Question')}</p>
+                {focusMode && <ReadAloud text={current.prompt} onReadingChange={setIsFrontReading} />}
+              </div>
               {cardImage && (
                 <button
                   type="button"
@@ -546,7 +560,9 @@ function ReviewQueueInner({
                   </span>
                 </button>
               )}
-              <MathText text={current.prompt} className="block text-sm font-bold text-slate-800 dark:text-slate-100 leading-relaxed" />
+              <div className={`rounded-xl transition-shadow duration-200 ${isFrontReading ? 'ring-2 ring-focus-primary/35 ring-offset-2 ring-offset-white dark:ring-offset-slate-900' : ''}`}>
+                <MathText text={current.prompt} className="block text-sm font-bold text-slate-800 dark:text-slate-100 leading-relaxed" />
+              </div>
               <textarea
                 value={explanation}
                 onChange={(e) => setExplanation(e.target.value)}
@@ -597,7 +613,12 @@ function ReviewQueueInner({
                 actually advance to the next card, so they can't be allowed
                 to end up out of reach on a long answer or short screen. */}
             <div className="flex-1 overflow-y-auto p-6 pb-3">
-              <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest mb-2">{t('Answer')}</p>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-widest">{t('Answer')}</p>
+                {focusMode && (
+                  <ReadAloud text={`${current.prompt}. ${current.answer}`} onReadingChange={setIsBackReading} />
+                )}
+              </div>
               {cardImage && (
                 <button
                   type="button"
@@ -613,7 +634,7 @@ function ReviewQueueInner({
                 </button>
               )}
               <MathText text={current.prompt} className="mb-3 block text-sm font-bold text-slate-800 dark:text-slate-100 leading-relaxed" />
-              <div className="bg-focus-sage/10 border border-focus-sage/25 rounded-xl p-3">
+              <div className={`bg-focus-sage/10 border border-focus-sage/25 rounded-xl p-3 transition-shadow duration-200 ${isBackReading ? 'ring-2 ring-focus-primary/35' : ''}`}>
                 <p className="text-[0.625rem] font-bold text-focus-sage-dark uppercase tracking-wide mb-1">Target answer</p>
                 <MathText text={current.answer} className="block text-xs text-slate-700 dark:text-slate-200" />
               </div>
@@ -694,14 +715,6 @@ function ReviewQueueInner({
           <span key={id} className={`h-1.5 rounded-full transition-all ${i === 0 ? 'w-6 bg-focus-primary' : 'w-1.5 bg-slate-200 dark:bg-slate-700'}`} />
         ))}
       </div>}
-
-      {!focusMode && !collectionLabel && (
-        <>
-          <ManualFlashcardSection onAdd={onAddRecallCards} collections={collections} onAddCollection={onAddCollection} />
-          {library}
-        </>
-      )}
-      {!focusMode && coach}
 
       {confirmStartOpen && !focusMode && (
         <Modal onClose={() => setConfirmStartOpen(false)} title={t('Start Review?')}>

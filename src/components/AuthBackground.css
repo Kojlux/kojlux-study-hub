@@ -276,3 +276,75 @@
   .auth-mini i { animation: none; }
   .auth-study-card--leave { display: none; }
 }
+
+/* The first-run privacy and age form is a plain setup screen, not a themed auth hero. */
+.auth-gateway.auth-setup-layout {
+  --paper: #fff;
+  --dot: transparent;
+  align-items: center;
+  padding: 40px 20px;
+  background-color: #fff !important;
+  background-image: none !important;
+  animation: none !important;
+}
+
+.dark .auth-gateway.auth-setup-layout {
+  --paper: #fff;
+  background-color: #fff !important;
+}
+
+.auth-gateway.auth-setup-layout .auth-setup-card {
+  padding: clamp(24px, 5vw, 40px);
+  border: 1px solid #e2e8f0;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 7%);
+}
+
+@media (max-width: 640px) {
+  .auth-gateway.auth-setup-layout {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+  }
+
+  .auth-gateway.auth-setup-layout .auth-setup-card {
+    max-width: 32rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 850px) {
+  .auth-gateway.auth-gateway,
+  .dark .auth-gateway.auth-gateway {
+    --paper: #fff;
+    --dot: transparent;
+    background-color: #fff !important;
+    background-image: none !important;
+    animation: none !important;
+  }
+
+  .auth-gateway .auth-doodles,
+  .auth-gateway .auth-sketch,
+  .auth-gateway .auth-sketch-hint {
+    display: none !important;
+  }
+
+  .auth-gateway__main {
+    padding: max(22px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+  }
+
+  .auth-gateway__main > .auth-card {
+    width: min(100%, 34rem);
+    padding: 14px 0 20px;
+    border: 0 !important;
+    border-radius: 0;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+}

@@ -85,6 +85,7 @@
 .dark :where([class*='dark:bg-']) > :where(input:not([type='checkbox']):not([type='radio']), textarea, select) {
   color: #fff;
   caret-color: #fff;
+  color-scheme: dark;
 }
 
 :where(input, textarea, select):focus {

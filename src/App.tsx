@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut, updateProfile, type User } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection as fsCollection, increment } from 'firebase/firestore';
 import { auth, db } from './firebase';
-import { AlertCircle, X, ArrowLeft, Camera, Info, UserRound, Mail, Palette, ShieldCheck } from 'lucide-react';
+import { AlertCircle, X, ArrowLeft, Camera, Info, UserRound, Mail, Palette } from 'lucide-react';
 
 import { AgeBand, HistoryItem, RecallCard, ExamEvent, Collection, NotificationItem, SummaryData } from './types';
 import { loadLocal, requestPersistentStorage, saveLocal, scopedKey } from './lib/storage';
@@ -1722,26 +1722,22 @@ function FirstRunSetup({
   );
 
   return (
-    <div className="auth-gateway auth-setup-layout min-h-[100svh] flex items-center justify-center px-5 py-10">
-      <section className="auth-setup-card w-full max-w-lg rounded-[2rem] p-7 sm:p-10">
-        <div className="mb-8 flex items-center gap-3">
+    <div className="auth-gateway auth-setup-layout min-h-[100svh] flex items-center justify-center">
+      <section className="auth-setup-card w-full max-w-lg">
+        <div className="auth-setup-brand mb-6 flex items-center gap-3">
           <img
             src={`${import.meta.env.BASE_URL}icon.png`}
             alt=""
-            className="h-11 w-11 rounded-2xl shadow-lg"
+            className="h-10 w-10 rounded-xl"
           />
           <div>
             <p className="text-sm font-extrabold text-slate-900">Kojlux Study Hub</p>
-            <p className="text-xs text-slate-500">A thoughtful space to learn</p>
           </div>
         </div>
         <div className="mb-7">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-950">Let’s set up your study space</h1>
+          <h1 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">Let’s set up your study space</h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-500">
-            A couple of quick details help us protect your privacy and tailor your experience.
+            Confirm the Privacy Policy and choose your age group to continue.
           </p>
         </div>
         <label className="mb-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 bg-white/80 p-4 text-sm leading-relaxed text-slate-600">
@@ -1798,9 +1794,6 @@ function FirstRunSetup({
         >
           Continue to sign in
         </button>
-        <p className="mt-4 text-center text-xs text-slate-400">
-          Your age helps us apply the right safety settings.
-        </p>
       </section>
     </div>
   );

@@ -22,6 +22,7 @@ import TopicPicker, { SegmentedTrack, ui } from './TopicPicker';
 import SubjectContentBlocks from './blocks/SubjectContentBlocks';
 import EducationalComponents from './blocks/EducationalComponents';
 import { MathText } from './blocks/Latex';
+import ReadAloud, { extractReadableText } from './ReadAloud';
 import { renderStructuredContentToPdf } from '../lib/pdfStructuredContent';
 import { sanitizeForPdf } from '../lib/pdfTextSanitizer';
 import Skeleton from './Skeleton';
@@ -64,6 +65,7 @@ export default function NoteCraft({
   const [detailLevel, setDetailLevel] = useState<'concise' | 'standard' | 'thorough'>('standard');
   const [loading, setLoading] = useState(false);
   const [summaryData, setSummaryData] = useState<SummaryData | null>(null);
+  const [isSummaryReading, setIsSummaryReading] = useState(false);
 
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
@@ -445,7 +447,7 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
       )}
 
       {summaryData && (
-        <div className="space-y-6">
+        <div className={`space-y-6 rounded-3xl transition-shadow duration-200 ${isSummaryReading ? 'ring-2 ring-inset ring-focus-primary/25' : ''}`}>
           <div className="flex items-start justify-between gap-4">
             <h2 className={ui.h1}>{summaryData.title}</h2>
           {!isFocusMode && (
@@ -462,7 +464,10 @@ ${extraField ? `${extraField.rule}\n` : ''}${rules}`;
 
           <div className="space-y-3">
             <section className={ui.tile}>
-              <span className={ui.eyebrow}>{t('Overview')}</span>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <span className={ui.eyebrow}>{t('Overview')}</span>
+                <ReadAloud text={extractReadableText(summaryData)} onReadingChange={setIsSummaryReading} />
+              </div>
               <MathText text={summaryData.overview} className="block text-sm text-slate-900 dark:text-slate-400 leading-relaxed" />
             </section>
 
